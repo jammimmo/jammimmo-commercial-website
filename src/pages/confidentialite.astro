@@ -109,7 +109,7 @@ const canonical = 'https://jammimmo.com/confidentialite/';
         </section>
 
         <section>
-          <h2 class="font-serif text-2xl mb-3">5. Destinataires</h2>
+          <h2 class="font-serif text-2xl mb-3">5. Destinataires des données de la vitrine</h2>
           <p class="text-muted-foreground leading-relaxed">
             Vos données sont accessibles uniquement aux conseillers de
             {' '}{SITE.agencyName}. Elles sont stockées sur les serveurs de :
@@ -213,7 +213,63 @@ const canonical = 'https://jammimmo.com/confidentialite/';
         </section>
 
         <section>
-          <h2 class="font-serif text-2xl mb-3">9. Modifications</h2>
+          <h2 id="jamm-immo-social" class="font-serif text-2xl mb-3 scroll-mt-28">
+            9. Application Jamm Immo Social
+          </h2>
+          <p class="text-muted-foreground leading-relaxed">
+            {SITE.agencyName}, à {SITE.agencyCity}, utilise Jamm Immo Social dans son
+            espace Estate Flow pour connecter ses comptes professionnels Facebook et
+            Instagram. Les collaborateurs habilités s’en servent pour planifier et
+            publier les annonces et les vidéos de l’agence, vérifier les résultats
+            de publication et consulter les statistiques disponibles.
+          </p>
+          <p class="text-muted-foreground leading-relaxed">
+            L’intégration traite les noms et identifiants des Pages et comptes
+            professionnels liés, les autorisations de connexion Meta et leur état,
+            ainsi que les contenus destinés à la publication, leurs dates et les
+            identifiants ou liens renvoyés par Meta. Les éléments nécessaires à la
+            connexion sont conservés côté serveur. Les données de suivi servent à
+            gérer les publications et à éviter les envois en double.
+          </p>
+          <p class="text-muted-foreground leading-relaxed">
+            Les collaborateurs habilités de l’agence accèdent à ces données selon
+            leurs fonctions. Cloudflare et Supabase assurent les traitements
+            techniques de l’intégration. Facebook et Instagram reçoivent les
+            éléments nécessaires à la diffusion sur les comptes choisis et les
+            traitent selon la
+            <a href="https://www.facebook.com/privacy/policy/" class="text-primary hover:underline">
+              politique de confidentialité de Meta
+            </a>.
+          </p>
+
+          <h3 id="suppression-jamm-immo-social" class="font-serif text-xl mt-6 mb-3 scroll-mt-28">
+            Retirer l’accès et demander la suppression de vos données
+          </h3>
+          <ol class="text-muted-foreground leading-relaxed list-decimal pl-6 space-y-1.5">
+            <li>
+              Pour retirer l’autorisation accordée à l’application, ouvrez les
+              paramètres de votre compte Meta, puis les intégrations professionnelles
+              ou les applications et sites web. Sélectionnez Jamm Immo Social et
+              retirez l’accès.
+            </li>
+            <li>
+              Pour demander la suppression des données liées à cette intégration,
+              écrivez à <a href={MAILTO_URI} class="text-primary hover:underline">{SITE.email}</a>.
+              Précisez « Jamm Immo Social — suppression » et indiquez la Page ou le
+              compte concerné. Pour une publication précise, ajoutez son lien.
+              Gardez votre mot de passe et vos codes de connexion privés.
+            </li>
+          </ol>
+          <p class="text-muted-foreground leading-relaxed">
+            L’agence vérifie que la demande concerne le bon compte, puis vous
+            répond sur la suppression des données qu’elle détient. Le retrait de
+            l’autorisation et la suppression des publications déjà hébergées par
+            Facebook ou Instagram sont des démarches distinctes.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="font-serif text-2xl mb-3">10. Modifications</h2>
           <p class="text-muted-foreground leading-relaxed">
             Cette politique peut évoluer pour rester conforme à la loi et à nos
             pratiques. La date de mise à jour ci-dessous fait foi.
@@ -221,7 +277,7 @@ const canonical = 'https://jammimmo.com/confidentialite/';
         </section>
 
         <p class="text-xs text-muted-foreground/70 pt-4 border-t border-clay/40">
-          Dernière mise à jour : 31 octobre 2026 (assistant du site).
+          Dernière mise à jour le 4 décembre 2026.
         </p>
       </div>
     </div>
