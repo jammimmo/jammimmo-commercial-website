@@ -1,130 +1,94 @@
-import { resolveListingText } from '@/lib/listing-localization';
 import { useEffect, useState } from 'react';
-import { Loader2, HeartCrack, ArrowRight } from 'lucide-react';
+import { ArrowRight, Building2, HeartCrack, Loader2, Scale } from 'lucide-react';
 import { t, type Lang, localizedPath } from '@/lib/i18n';
-import { FAVORITES_KEY, readFavorites, clearFavorites } from '@/lib/favorites';
+import { FAVORITES_KEY, readFavorites, clearFavorites, type FavoriteEntry } from '@/lib/favorites';
+import { COMPARE_KEY, readCompare } from '@/lib/compare';
+import { formatListingPrice, formatLocation } from '@/lib/format';
+import { resolveListingText } from '@/lib/listing-localization';
+import { collectionCopy } from '@/lib/saved-search-copy';
 import type { PublicProperty } from '@/types/property';
-import MiniCard from './MiniCard';
+import { SavedSearches } from './SavedSearches';
+import CompareToggle from './CompareToggle';
+import FavoriteToggle from './FavoriteToggle';
 import RecallCta from './RecallCta';
 
-interface Props {
-  lang: Lang;
+export default function FavoritesList({ lang }: { lang: Lang }) {
+  const c = collectionCopy(lang);
+  const [view, setView] = useState<'properties' | 'searches'>('properties');
+  return <div>
+    <div className="mx-auto mb-6 grid max-w-md grid-cols-2 rounded-xl border border-clay bg-card p-1" role="group" aria-label={t('page.favorites.title', lang)}>
+      {(['properties', 'searches'] as const).map(key => <button key={key} onClick={() => setView(key)} type="button" aria-pressed={view === key}
+        className="min-h-11 rounded-lg px-2 text-sm font-semibold aria-pressed:bg-primary aria-pressed:text-primary-foreground">{c[key]}</button>)}
+    </div>
+    {view === 'searches' ? <SavedSearches lang={lang} /> : <FavoriteProperties lang={lang} />}
+  </div>;
 }
 
-/**
- * Liste des biens favoris — lit `jammimmo:favorites` du localStorage, fetch
- * chaque bien via le snapshot statique `/api/property/<ref>.json`, et
- * affiche une grille de `MiniCard` (le heart est déjà dedans, donc l'utilisateur
- * peut retirer un favori sans quitter la page).
- *
- * Pattern repris de `CompareTable.tsx` — même logique de stale-refs (un bien
- * a pu être dépublié/supprimé côté admin et son JSON renvoie 404).
- */
-export default function FavoritesList({ lang }: Props) {
-  const [refs, setRefs] = useState<Array<{ reference: string; addedAt: string }>>([]);
+function FavoriteProperties({ lang }: { lang: Lang }) {
+  const [refs, setRefs] = useState<FavoriteEntry[] | null>(null);
   const [data, setData] = useState<PublicProperty[]>([]);
   const [loading, setLoading] = useState(true);
-
-  // Subscribe to the localStorage event bus so the list updates immediately
-  // when the user clicks a heart inside any MiniCard.
+  const [loadError, setLoadError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [compareCount, setCompareCount] = useState(0);
+  const c = collectionCopy(lang);
   useEffect(() => {
-    const sync = () => {
-      const entries = readFavorites();
-      setRefs(entries.map((e) => ({ reference: e.reference, addedAt: e.addedAt })));
-    };
+    const favorites = () => setRefs(readFavorites().sort((a,b) => b.addedAt.localeCompare(a.addedAt)));
+    const compare = () => setCompareCount(readCompare().length);
+    const sync = () => { favorites(); compare(); };
     sync();
-    window.addEventListener(`${FAVORITES_KEY}:update`, sync);
-    return () => window.removeEventListener(`${FAVORITES_KEY}:update`, sync);
+    window.addEventListener(FAVORITES_KEY + ':update', favorites);
+    window.addEventListener(COMPARE_KEY + ':update', compare);
+    window.addEventListener('storage', sync);
+    return () => { window.removeEventListener(FAVORITES_KEY + ':update', favorites); window.removeEventListener(COMPARE_KEY + ':update', compare); window.removeEventListener('storage', sync); };
   }, []);
-
   useEffect(() => {
-    if (refs.length === 0) {
-      setData([]);
-      setLoading(false);
-      return;
-    }
+    if (!refs) return;
+    const controller = new AbortController();
     setLoading(true);
-    Promise.all(
-      refs.map((r) =>
-        fetch(`/api/property/${encodeURIComponent(r.reference.trim().toLowerCase())}.json`, { cache: 'no-store' }).then(
-          (res) => (res.ok ? res.json() : null),
-        ),
-      ),
-    )
-      .then((list) => {
-        // Garde-fou : on filtre les 404 (biens dépubliés), et on trie par date
-        // d'ajout décroissante pour que le dernier favori soit en haut.
-        const fetched = list.filter((p): p is PublicProperty => p !== null);
-        const orderByRef = new Map(refs.map((r, i) => [r.reference, i]));
-        fetched.sort(
-          (a, b) => (orderByRef.get(a.reference) ?? 0) - (orderByRef.get(b.reference) ?? 0),
-        );
-        setData(fetched);
-        setLoading(false);
-      })
-      .catch(() => setLoading(false));
-  }, [refs.map((r) => r.reference).join(',')]);
-
-  if (loading) {
-    return (
-      <div className="grid place-items-center py-20 text-muted-foreground">
-        <Loader2 className="w-6 h-6 animate-spin" />
-      </div>
-    );
-  }
-
-  if (data.length === 0) {
-    return (
-      <div className="text-center py-16 sm:py-20 bg-card border border-clay rounded-3xl px-6">
-        <HeartCrack className="w-10 h-10 mx-auto mb-4 text-muted-foreground/70" />
-        <p className="font-serif text-2xl mb-2">{t('page.favorites.empty.title', lang)}</p>
-        <p className="text-muted-foreground max-w-md mx-auto mb-6">
-          {t('page.favorites.empty.body', lang)}
-        </p>
-        <a
-          href={localizedPath('/biens', lang)}
-          className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-primary text-primary-foreground font-semibold shadow hover:translate-y-[-1px] transition"
-        >
-          {t('page.favorites.empty.cta', lang)}
-          <ArrowRight className="w-4 h-4" />
-        </a>
-      </div>
-    );
-  }
-
-  return (
-    <>
-      <div className="flex items-baseline justify-between mb-6 sm:mb-8">
-        <p className="text-muted-foreground text-sm">
-          {t('page.favorites.count', lang).replace('{count}', String(data.length))}
-        </p>
-        <button
-          type="button"
-          onClick={() => {
-            if (confirm(t('page.favorites.clearConfirm', lang))) {
-              clearFavorites();
-            }
-          }}
-          className="text-[13px] font-semibold text-terra hover:underline"
-        >
-          {t('page.favorites.clear', lang)}
-        </button>
-      </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
-        {data.map((p) => (
-          <MiniCard
-            key={p.reference}
-            property={p}
-            href={localizedPath(`/biens/${p.reference.toLowerCase()}`, lang)}
-            lang={lang}
-          />
-        ))}
-      </div>
-      <RecallCta
-        lang={lang}
-        keyPrefix="page.favorites.recall"
-        items={data.map((p) => ({ reference: p.reference, title: resolveListingText(p, lang).title }))}
-      />
-    </>
-  );
+    let failed = false;
+    Promise.all(refs.map(async entry => {
+      try {
+        const response = await fetch('/api/property/' + encodeURIComponent(entry.reference.toLowerCase()) + '.json', { signal: controller.signal, cache: 'no-store' });
+        if (!response.ok && response.status !== 404 && response.status !== 410) failed = true;
+        return response.ok ? await response.json() as PublicProperty : null;
+      } catch { failed = true; return null; }
+    })).then(items => {
+      if (controller.signal.aborted) return;
+      setData(items.filter((item): item is PublicProperty => !!item));
+      setLoadError(failed);
+      setLoading(false);
+    });
+    return () => controller.abort();
+  }, [refs, attempt]);
+  if (loading) return <div role="status" aria-label={t('page.favorites.title', lang)} className="grid place-items-center py-16"><Loader2 className="size-6 motion-safe:animate-spin" /></div>;
+  const failureMessage = loadError && <div role="status" className="my-3"><p>{c.loadError}</p><button type="button" className="min-h-11 text-primary underline" onClick={() => setAttempt(n => n + 1)}>{c.retry}</button></div>;
+  if (!data.length && loadError) return failureMessage;
+  if (!data.length) return <div className="mx-auto max-w-3xl rounded-xl border border-clay bg-card p-6 text-center">
+    <HeartCrack className="mx-auto mb-3 size-7 text-muted-foreground" /><h2 className="font-serif text-2xl">{t('page.favorites.empty.title', lang)}</h2>
+    <p className="my-3 text-muted-foreground">{t('page.favorites.empty.body', lang)}</p><a href={localizedPath('/biens', lang)} className="inline-flex min-h-11 items-center gap-2 font-bold text-primary">{t('properties.cta.viewAll', lang)}<ArrowRight className="rtl-flip size-4" /></a>
+  </div>;
+  return <div className="mx-auto max-w-3xl">
+    {failureMessage}
+    <div className="mb-2 flex items-center justify-between gap-3 text-sm"><p>{t('page.favorites.count', lang).replace('{count}', String(data.length))}</p>
+      <button className="min-h-11 text-terra underline" type="button" onClick={() => { if (window.confirm(t('page.favorites.clearConfirm', lang))) clearFavorites(); }}>{t('page.favorites.clear', lang)}</button></div>
+    <ul className="divide-y divide-clay rounded-xl border border-clay bg-card px-3">
+      {data.map(p => { const text = resolveListingText(p, lang); const link = localizedPath('/biens/' + encodeURIComponent(p.reference.toLowerCase()), lang);
+        return <li key={p.reference} className="grid grid-cols-[minmax(74px,28%)_minmax(0,1fr)_44px] items-start gap-3 py-3">
+          <a href={link} aria-label={text.title} className="block aspect-square overflow-hidden rounded-lg bg-muted sm:aspect-[4/3]">{p.images[0] ?
+            <img width="250" height="240" className="h-full w-full object-cover" src={p.images[0]} alt="" loading="lazy"/> : <Building2 className="m-auto h-full w-7 text-muted-foreground" />}</a>
+          <div className="min-w-0"><a href={link} className="block text-foreground"><strong className="break-words font-serif text-lg leading-tight">{text.title}</strong>
+            <span className="mt-1 block text-sm text-muted-foreground">{formatLocation(p.city, p.quartier)}</span>
+            <span className="mt-1 block font-bold text-primary">{formatListingPrice(p.price, p.transaction_type, lang)}</span></a>
+            <CompareToggle reference={p.reference} title={text.title} lang={lang} /></div>
+          <FavoriteToggle reference={p.reference} title={text.title} lang={lang} variant="toolbar" />
+        </li>;
+      })}
+    </ul>
+    <div className="mt-4">
+      {compareCount >= 2 ? <a href={localizedPath('/comparer', lang)} className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary px-3 font-semibold text-primary-foreground"><Scale className="size-5" />{c.compare} ({compareCount})</a>
+        : <p className="flex items-center gap-2 rounded-xl border border-clay bg-card px-4 py-3 text-sm"><Scale className="size-5 shrink-0 text-primary" />{c.choose}</p>}
+    </div>
+    <RecallCta lang={lang} keyPrefix="page.favorites.recall" items={data.map(p => ({ reference: p.reference, title: resolveListingText(p, lang).title }))} />
+  </div>;
 }

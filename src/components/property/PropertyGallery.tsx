@@ -1,9 +1,12 @@
+import { t, type Lang } from '@/lib/i18n';
+import { collectionCopy } from '@/lib/saved-search-copy';
 import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, X, Maximize } from 'lucide-react';
 
 interface Props {
   images: string[];
   title: string;
+  lang: Lang;
 }
 
 /**
@@ -23,7 +26,8 @@ interface Props {
  *   │  t1 │ t2 │ t3   │ ~80 px row
  *   └─────────────────┘
  */
-export default function PropertyGallery({ images, title }: Props) {
+export default function PropertyGallery({ images, title, lang }: Props) {
+  const c = collectionCopy(lang);
   const [active, setActive] = useState(0);
   const [open, setOpen] = useState(false);
   const total = images.length;
@@ -31,7 +35,7 @@ export default function PropertyGallery({ images, title }: Props) {
   if (total === 0) {
     return (
       <div className="aspect-[4/3] grid place-items-center bg-muted text-muted-foreground rounded-2xl h-full">
-        Pas de photos
+        {t('property.media.none.title', lang)}
       </div>
     );
   }
@@ -47,18 +51,14 @@ export default function PropertyGallery({ images, title }: Props) {
   return (
     <div className="flex flex-col gap-3 h-full w-full">
       {/* Main photo — fills remaining height with secondary */}
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        aria-label={`Voir photo ${active + 1}`}
-        className="relative flex-1 min-h-0 rounded-2xl overflow-hidden bg-ink group"
-      >
+      <div className="relative flex-1 min-h-0 rounded-2xl overflow-hidden bg-ink group">
+        <button type="button" onClick={() => setOpen(true)} aria-label={c.zoom + ' · ' + c.photo + ' ' + (active + 1)}
+          className="absolute inset-0 h-full w-full rounded-2xl focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white">
         <img
           src={main}
           alt={`${title} — photo ${active + 1}`}
           width={1600}
           height={1200}
-          fetchPriority="high"
           decoding="async"
           className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.02]"
         />
@@ -67,8 +67,9 @@ export default function PropertyGallery({ images, title }: Props) {
           {active + 1} / {total}
         </div>
         <div className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 bg-black/55 text-white text-[12px] font-semibold px-3 py-1.5 rounded-full backdrop-blur">
-          <Maximize className="w-3.5 h-3.5" /> Agrandir
+          <Maximize className="w-3.5 h-3.5" /> {c.zoom}
         </div>
+        </button>
         {total > 1 && (
           <>
             <button
@@ -77,7 +78,7 @@ export default function PropertyGallery({ images, title }: Props) {
                 e.stopPropagation();
                 setActive((i) => (i - 1 + total) % total);
               }}
-              aria-label="Image précédente"
+              aria-label={c.previous}
               className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 grid place-items-center rounded-full bg-black/50 text-white backdrop-blur hover:bg-black/70 transition"
             >
               <ChevronLeft className="w-5 h-5" />
@@ -88,14 +89,14 @@ export default function PropertyGallery({ images, title }: Props) {
                 e.stopPropagation();
                 setActive((i) => (i + 1) % total);
               }}
-              aria-label="Image suivante"
+              aria-label={c.next}
               className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 grid place-items-center rounded-full bg-black/50 text-white backdrop-blur hover:bg-black/70 transition"
             >
               <ChevronRight className="w-5 h-5" />
             </button>
           </>
         )}
-      </button>
+      </div>
 
       {/* Secondary photo (hidden if only one) — also fills remaining height */}
       {secondary && secondaryIdx !== null && (
@@ -105,8 +106,8 @@ export default function PropertyGallery({ images, title }: Props) {
             setActive(secondaryIdx);
             setOpen(true);
           }}
-          aria-label={`Voir photo ${secondaryIdx + 1}`}
-          className="relative flex-1 min-h-0 rounded-2xl overflow-hidden bg-ink group"
+          aria-label={c.zoom + ' · ' + c.photo + ' ' + (secondaryIdx + 1)}
+          className="relative hidden flex-1 min-h-0 rounded-2xl overflow-hidden bg-ink group md:block"
         >
           <img
             src={secondary}
@@ -123,7 +124,7 @@ export default function PropertyGallery({ images, title }: Props) {
       {/* Bottom thumb strip — fixed height, fills column width */}
       {total > 1 && (
         <div
-          className="grid gap-2 h-20"
+          className="hidden gap-2 h-20 md:grid"
           style={{ gridTemplateColumns: `repeat(${thumbCount}, minmax(0, 1fr))` }}
         >
           {Array.from({ length: thumbCount }).map((_, i) => {
@@ -134,7 +135,7 @@ export default function PropertyGallery({ images, title }: Props) {
                 key={src + i}
                 type="button"
                 onClick={() => (isOverflowTile ? setOpen(true) : setActive(i))}
-                aria-label={isOverflowTile ? `Voir les ${overflow + 1} autres photos` : `Voir photo ${i + 1}`}
+                aria-label={c.photo + ' ' + (i + 1) + (isOverflowTile ? ' (+' + (overflow + 1) + ')' : '')}
                 aria-pressed={!isOverflowTile && i === active}
                 className={
                   'relative rounded-xl overflow-hidden border-2 transition h-full ' +
@@ -164,7 +165,7 @@ export default function PropertyGallery({ images, title }: Props) {
       )}
 
       {open && (
-        <Lightbox images={images} start={active} title={title} onClose={() => setOpen(false)} />
+        <Lightbox images={images} start={active} title={title} lang={lang} onClose={() => setOpen(false)} />
       )}
     </div>
   );
@@ -174,13 +175,16 @@ function Lightbox({
   images,
   start,
   title,
+  lang,
   onClose,
 }: {
   images: string[];
   start: number;
   title: string;
+  lang: Lang;
   onClose: () => void;
 }) {
+  const c = collectionCopy(lang);
   const [active, setActive] = useState(start);
   const total = images.length;
   const closeBtnRef = useRef<HTMLButtonElement>(null);
@@ -242,7 +246,7 @@ function Lightbox({
         ref={closeBtnRef}
         type="button"
         onClick={onClose}
-        aria-label="Fermer"
+        aria-label={t('common.close', lang)}
         className="absolute top-4 right-4 w-11 h-11 grid place-items-center rounded-full bg-white/10 text-white hover:bg-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
       >
         <X className="w-5 h-5" />
@@ -255,7 +259,7 @@ function Lightbox({
               e.stopPropagation();
               setActive((i) => (i - 1 + total) % total);
             }}
-            aria-label="Image précédente"
+            aria-label={c.previous}
             className="absolute left-4 top-1/2 -translate-y-1/2 w-12 h-12 grid place-items-center rounded-full bg-white/10 text-white hover:bg-white/20"
           >
             <ChevronLeft className="w-6 h-6" />
@@ -266,7 +270,7 @@ function Lightbox({
               e.stopPropagation();
               setActive((i) => (i + 1) % total);
             }}
-            aria-label="Image suivante"
+            aria-label={c.next}
             className="absolute right-4 top-1/2 -translate-y-1/2 w-12 h-12 grid place-items-center rounded-full bg-white/10 text-white hover:bg-white/20"
           >
             <ChevronRight className="w-6 h-6" />

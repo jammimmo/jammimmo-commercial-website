@@ -11,18 +11,20 @@ interface Props {
 }
 
 export default function CompareToggle({ reference, title, lang }: Props) {
-  const [active, setActive] = useState(false);
+  const [selection, setSelection] = useState<ReturnType<typeof readCompare>>([]);
+  const active = selection.some(entry => entry.reference === reference);
 
   useEffect(() => {
-    setActive(readCompare().some((p) => p.reference === reference));
-    const onUpdate = () => setActive(readCompare().some((p) => p.reference === reference));
-    window.addEventListener(`${COMPARE_KEY}:update`, onUpdate);
-    return () => window.removeEventListener(`${COMPARE_KEY}:update`, onUpdate);
-  }, [reference]);
+    const onUpdate = () => setSelection(readCompare());
+    onUpdate();
+    window.addEventListener(COMPARE_KEY + ':update', onUpdate);
+    window.addEventListener('storage', onUpdate);
+    return () => { window.removeEventListener(COMPARE_KEY + ':update', onUpdate); window.removeEventListener('storage', onUpdate); };
+  }, []);
 
   function toggle() {
     const list = readCompare();
-    if (active) {
+    if (list.some(entry => entry.reference === reference)) {
       writeCompare(list.filter((p) => p.reference !== reference));
       track({ name: 'compare.removed', props: { ref: reference } });
     } else {
@@ -37,8 +39,9 @@ export default function CompareToggle({ reference, title, lang }: Props) {
       type="button"
       onClick={toggle}
       aria-pressed={active}
+      disabled={!active && selection.length >= MAX_COMPARE}
       className={
-        'mt-2 inline-flex items-center justify-center gap-1.5 self-start px-3 py-1.5 rounded-full text-[12px] font-semibold transition ' +
+        'mt-2 min-h-11 disabled:opacity-50 inline-flex items-center justify-center gap-1.5 self-start px-3 py-1.5 rounded-full text-[12px] font-semibold transition ' +
         (active
           ? 'bg-primary text-primary-foreground'
           : 'bg-muted text-muted-foreground hover:bg-accent hover:text-accent-foreground')

@@ -54,7 +54,8 @@ export default function CompareBar({ lang }: Props) {
   return (
     <div
       role="region"
-      aria-label="Comparateur"
+      aria-label={t('page.compare.title', lang)}
+      data-compare-tray
       data-chat-obstruction
       className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-2xl rounded-2xl bg-ink text-background shadow-2xl border border-ink/20 p-3 sm:p-4"
     >
@@ -72,7 +73,7 @@ export default function CompareBar({ lang }: Props) {
                 <span className="truncate">{titleFor(p.reference)}</span>
                 <button
                   type="button"
-                  aria-label={`Retirer ${titleFor(p.reference)}`}
+                  aria-label={t('property.compare.remove', lang) + ' · ' + titleFor(p.reference)}
                   onClick={() => writeCompare(list.filter((x) => x.reference !== p.reference))}
                   className="opacity-70 hover:opacity-100 shrink-0"
                 >
