@@ -67,37 +67,37 @@ const benefits = [
     aria-hidden="true"
   ></div>
 
-  <div class="container relative z-[2] pt-[120px] pb-[88px] md:pt-[150px] md:pb-[120px] max-w-[860px]">
+  <div class="container relative z-[2] pt-24 pb-12 md:pt-[150px] md:pb-[120px] max-w-[860px]">
     <span class="reveal inline-flex items-center gap-2.5 px-3.5 py-2 rounded-full bg-white/10 border border-white/25 text-[12.5px] font-medium tracking-[0.06em] backdrop-blur">
       <span class="w-2 h-2 rounded-full bg-secondary shadow-[0_0_0_4px_rgba(240,136,38,.25)]"></span>
       {t('owner.eyebrow', lang)}
     </span>
 
-    <h1 class="reveal d1 font-serif font-light text-[clamp(40px,6vw,86px)] leading-[0.98] tracking-[-0.02em] mt-6 mb-6 [text-wrap:balance]">
+    <h1 class="reveal d1 font-serif font-light text-[clamp(38px,6vw,86px)] leading-[0.98] tracking-[-0.02em] mt-5 mb-5 md:my-6 [text-wrap:balance]">
       <span set:html={t('owner.title', lang).replace(/(jamm|en confiance|with peace of mind|ak jamm)/i, '<em class="italic text-[hsl(var(--secondary)/.9)] font-normal">$1</em>')} />
     </h1>
 
-    <p class="reveal d2 text-[18px] leading-[1.55] max-w-[600px] opacity-85">{t('owner.subtitle', lang)}</p>
+    <p class="reveal d2 text-base md:text-[18px] leading-[1.55] max-w-[600px] opacity-85">{t('owner.subtitle', lang)}</p>
 
-    <div class="reveal d3 flex flex-wrap gap-3.5 mt-9">
+    <div class="reveal d3 grid grid-cols-1 gap-2.5 mt-6 sm:flex sm:flex-wrap md:gap-3.5 md:mt-9">
       <a
         href={ownerCtaHref}
-        class="inline-flex items-center gap-2.5 px-[26px] py-4 rounded-full bg-secondary text-secondary-foreground font-semibold text-[15px] shadow-[0_10px_30px_-4px_rgba(240,136,38,.4)] hover:translate-y-[-2px] hover:shadow-[0_16px_36px_-4px_rgba(240,136,38,.5)] transition"
+        class="inline-flex min-h-12 items-center justify-between gap-3 px-5 py-3.5 rounded-xl sm:rounded-full bg-secondary text-secondary-foreground font-semibold text-[15px] shadow-[0_10px_30px_-4px_rgba(240,136,38,.4)] hover:brightness-105 transition"
       >
         {t('owner.cta.primary', lang)}
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 5l7 7-7 7" /></svg>
+        <svg aria-hidden="true" class="shrink-0 rtl:rotate-180" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 5l7 7-7 7" /></svg>
       </a>
       <a
         href={estimationHref}
-        class="inline-flex items-center gap-2.5 px-[26px] py-4 rounded-full bg-white/10 border border-white/30 hover:bg-white/20 transition font-semibold text-[15px]"
+        class="inline-flex min-h-12 items-center gap-3 px-5 py-3.5 rounded-xl sm:rounded-full bg-white/10 border border-white/30 hover:bg-white/20 transition font-semibold text-[15px]"
       >
-        <Sparkles className="w-[18px] h-[18px]" strokeWidth={2} />
+        <Sparkles aria-hidden="true" className="w-[18px] h-[18px] shrink-0" strokeWidth={2} />
         {t('owner.cta.estimate', lang)}
       </a>
       <a
         href={TEL_URI}
         data-track="phone.tapped"
-        class="inline-flex items-center gap-2.5 px-[26px] py-4 rounded-full bg-white/10 border border-white/30 hover:bg-white/20 transition font-semibold text-[15px]"
+        class="inline-flex min-h-11 items-center gap-2.5 py-2.5 px-1 sm:px-5 sm:rounded-full text-white hover:underline transition font-semibold text-[15px]"
       >
         <Phone className="w-[18px] h-[18px]" strokeWidth={2} />
         {t('owner.cta.call', lang)}

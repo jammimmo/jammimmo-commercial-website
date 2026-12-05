@@ -8,5 +8,5 @@ const lang = getLang(Astro.url);
 ---
 
 <BaseLayout title={`${t('page.contact.title', lang)} — ${t('site.name', lang)}`} solidNav>
-  <ContactSection lang={lang} />
+  <ContactSection lang={lang} standalone />
 </BaseLayout>
