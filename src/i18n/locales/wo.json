@@ -40,6 +40,7 @@
   "search.placeholder.place": "Ci misaal Dakar, Almadies, Saly…",
   "search.label.rooms": "Néeg yu néew",
   "search.label.budget": "Xaalis bu mag",
+  "search.moreFilters": "Yeneen tànneef",
   "search.submit": "Wut benn kër",
 
   "properties.tag": "Yu nu tànn",
@@ -206,6 +207,7 @@
   "owner.title": "Jaayal walla luwaa sa kër ci kóolute.",
   "owner.subtitle": "Ndax am ngeen appartement, villa, suuf walla biir liggéey ci Dakar, Saly walla feneen ci Senegaal ? Batale-leen ko ci ag agence gu wóoral tànk wu nekk, def sa kër mu rafet, te du leen won lu dul jëndkat ak luwekat yu wér ba noppi.",
   "owner.cta.primary": "Laaj estimation bu amul fey",
+  "owner.cta.entrust": "Batale sama kër",
   "owner.cta.call": "Woo nu",
   "owner.cta.estimate": "Saytul sama kër ci 1 min",
 

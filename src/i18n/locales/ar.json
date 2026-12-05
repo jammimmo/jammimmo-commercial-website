@@ -52,6 +52,7 @@
   "search.placeholder.place": "مثال: Dakar, Almadies, Saly…",
   "search.label.rooms": "الغرف (الحد الأدنى)",
   "search.label.budget": "الميزانية (الحد الأقصى)",
+  "search.moreFilters": "المزيد من خيارات البحث",
   "search.submit": "البحث عن عقار",
 
   "properties.tag": "إعلانات مختارة",
@@ -217,6 +218,7 @@
   "owner.title": "بيعْ أو أجِّر عقارك بكل ثقة.",
   "owner.subtitle": "تمتلك شقة أو فيلا أو أرضاً أو محلاً في Dakar أو Saly أو أي مكان في السنغال؟ عهّد به إلى وكالة تضمن كل مرحلة وتبرز قيمة عقارك ولا تقدم لك سوى المشترين والمستأجرين المؤهلين فعلاً.",
   "owner.cta.primary": "طلب تقدير مجاني",
+  "owner.cta.entrust": "أعهد بإدارة عقاري",
   "owner.cta.call": "اتصل بنا",
   "owner.cta.estimate": "تقدير عقاري في دقيقة واحدة",
 

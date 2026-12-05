@@ -26,6 +26,7 @@ import { filterPlaces, placeCrumbs, MIN_QUERY_CHARS, type Place } from '@/lib/pl
 interface Props {
   /** id du <input> — conservé identique aux anciens (#est-quartier, #bud-zone, #match-zone…). */
   id: string;
+  name?: string;
   value: string;
   onChange: (value: string) => void;
   placeholder?: string;
@@ -50,6 +51,7 @@ interface Pos {
 
 export default function PlaceAutocomplete({
   id,
+  name,
   value,
   onChange,
   placeholder,
@@ -158,6 +160,7 @@ export default function PlaceAutocomplete({
       <input
         ref={inputRef}
         id={id}
+        name={name}
         type="text"
         autoComplete="off"
         role="combobox"

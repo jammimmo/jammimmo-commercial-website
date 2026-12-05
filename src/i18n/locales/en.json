@@ -52,6 +52,7 @@
   "search.placeholder.place": "e.g. Dakar, Almadies, Saly…",
   "search.label.rooms": "Min rooms",
   "search.label.budget": "Max budget",
+  "search.moreFilters": "More filters",
   "search.submit": "Search listings",
 
   "properties.tag": "Featured listings",
@@ -217,6 +218,7 @@
   "owner.title": "Sell or rent your property with peace of mind.",
   "owner.subtitle": "Own an apartment, a villa, land or commercial premises in Dakar, Saly or elsewhere in Senegal? Entrust it to an agency that secures every step, showcases your property and only brings you buyers and tenants who are already qualified.",
   "owner.cta.primary": "Request a free estimate",
+  "owner.cta.entrust": "Entrust my property",
   "owner.cta.call": "Call us",
   "owner.cta.estimate": "Value my property in 1 min",
 

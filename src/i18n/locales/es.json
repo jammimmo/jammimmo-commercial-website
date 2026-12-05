@@ -52,6 +52,7 @@
   "search.placeholder.place": "Ej. Dakar, Almadies, Saly…",
   "search.label.rooms": "Habitaciones mín.",
   "search.label.budget": "Presupuesto máx.",
+  "search.moreFilters": "Más filtros",
   "search.submit": "Buscar inmueble",
 
   "properties.tag": "Anuncios destacados",
@@ -217,6 +218,7 @@
   "owner.title": "Venda o alquile su inmueble con total tranquilidad.",
   "owner.subtitle": "¿Tiene un apartamento, una villa, un terreno o un local en Dakar, Saly o en cualquier otro lugar de Senegal? Confíelo a una agencia que asegura cada etapa, pone en valor su inmueble y solo le presenta compradores e inquilinos ya cualificados.",
   "owner.cta.primary": "Solicitar valoración gratuita",
+  "owner.cta.entrust": "Confiar mi inmueble",
   "owner.cta.call": "Llámenos",
   "owner.cta.estimate": "Valorar mi inmueble en 1 min",
 
