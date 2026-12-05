@@ -48,6 +48,9 @@ jobs:
           ADMIN_SUPABASE_ANON_KEY: ''
         run: pnpm build
 
+      - name: Verify the six prerendered favorites pages
+        run: node scripts/verify-favorites-pages.mjs
+
       - name: Install locked Playwright browsers and system dependencies
         run: pnpm exec playwright install --with-deps chromium webkit
 
