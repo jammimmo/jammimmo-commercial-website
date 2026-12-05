@@ -77,7 +77,7 @@ function FavoriteProperties({ lang }: { lang: Lang }) {
         return <li key={p.reference} className="grid grid-cols-[minmax(74px,28%)_minmax(0,1fr)_44px] items-start gap-3 py-3">
           <a href={link} aria-label={text.title} className="block aspect-square overflow-hidden rounded-lg bg-muted sm:aspect-[4/3]">{p.images[0] ?
             <img width="250" height="240" className="h-full w-full object-cover" src={p.images[0]} alt="" loading="lazy"/> : <Building2 className="m-auto h-full w-7 text-muted-foreground" />}</a>
-          <div className="min-w-0"><a href={link} className="block text-foreground"><strong className="break-words font-serif text-lg leading-tight">{text.title}</strong>
+          <div className="min-w-0"><a href={link} className="block text-foreground"><strong className="line-clamp-2 break-words font-serif text-lg leading-tight">{text.title}</strong>
             <span className="mt-1 block text-sm text-muted-foreground">{formatLocation(p.city, p.quartier)}</span>
             <span className="mt-1 block font-bold text-primary">{formatListingPrice(p.price, p.transaction_type, lang)}</span></a>
             <CompareToggle reference={p.reference} title={text.title} lang={lang} /></div>

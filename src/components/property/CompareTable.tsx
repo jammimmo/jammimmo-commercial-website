@@ -109,7 +109,7 @@ export default function CompareTable({ lang }: Props) {
           <thead><tr><td className="sticky start-0 z-10 border-b border-clay bg-card" />
             {data.map(p => { const title = resolveListingText(p, lang).title; return <th key={p.reference} scope="col" className="border-b border-s border-clay p-2 text-start align-top sm:p-4">
               <a href={localizedPath('/biens/' + encodeURIComponent(p.reference.toLowerCase()), lang)} className="block font-serif text-base font-medium text-primary">
-                {p.images[0] && <img src={p.images[0]} alt="" width="220" height="130" loading="lazy" className="mb-2 aspect-[16/10] w-full rounded object-cover" />}{title}
+                {p.images[0] && <img src={p.images[0]} alt="" width="220" height="130" loading="lazy" className="mb-2 aspect-[16/10] w-full rounded object-cover" />}<span className="line-clamp-3">{title}</span>
               </a><button type="button" aria-label={t('property.compare.remove', lang) + ' · ' + title}
                 className="mt-1 grid size-11 place-items-center rounded-full text-muted-foreground hover:bg-muted"
                 onClick={() => writeCompare(readCompare().filter(item => item.reference !== p.reference))}><X className="size-4" /></button>
