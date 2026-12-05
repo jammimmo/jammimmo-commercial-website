@@ -14,5 +14,5 @@ const lang = getLang(Astro.url);
   solidNav
 >
   <JsonLdBreadcrumb slot="head" lang={lang} items={[{ name: t('breadcrumb.home', lang), path: '/' }, { name: t('nav.contact', lang), path: '/contact' }]} />
-  <ContactSection lang={lang} />
+  <ContactSection lang={lang} standalone />
 </BaseLayout>

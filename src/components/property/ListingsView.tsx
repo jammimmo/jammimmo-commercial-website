@@ -1,3 +1,4 @@
+import { SaveSearchButton } from './SavedSearches';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Search, SlidersHorizontal, Map as MapIcon, List as ListIcon, ArrowUpDown } from 'lucide-react';
 import type { PublicProperty } from '@/types/property';
@@ -125,7 +126,7 @@ export default function ListingsView({ properties, cities, hrefByRef, lang }: Pr
   }, [properties, filters, lang, sort]);
 
   // ── Sync URL when filters change ────────────────────────────
-  useEffect(() => {
+  const filterQuery = useMemo(() => {
     const sp = new URLSearchParams();
     if (filters.q) sp.set('q', filters.q);
     if (filters.type) sp.set('type', filters.type);
@@ -135,10 +136,11 @@ export default function ListingsView({ properties, cities, hrefByRef, lang }: Pr
     if (filters.priceMax) sp.set('priceMax', String(filters.priceMax));
     if (filters.bedsMin) sp.set('bedsMin', String(filters.bedsMin));
     if (sort !== 'relevance') sp.set('sort', sort);
-    const qs = sp.toString();
-    const url = qs ? `?${qs}` : window.location.pathname;
-    window.history.replaceState({}, '', url);
+    return sp.toString();
   }, [filters, sort]);
+  useEffect(() => {
+    window.history.replaceState({}, '', filterQuery ? '?' + filterQuery : window.location.pathname);
+  }, [filterQuery]);
 
   // ── Pin click → scroll card into view + highlight ───────────
   const onPinClick = (ref: string) => {
@@ -225,6 +227,8 @@ export default function ListingsView({ properties, cities, hrefByRef, lang }: Pr
               </button>
             )}
           </div>
+
+          {filterQuery && <div className="mt-2"><SaveSearchButton query={filterQuery} lang={lang} /></div>}
 
           {/* Expanded filter drawer */}
           {filtersOpen && (

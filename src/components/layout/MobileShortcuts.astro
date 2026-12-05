@@ -1,0 +1,79 @@
+---
+import { Building2, Heart, Search, UsersRound } from 'lucide-react';
+import { localizedPath, t, type Lang } from '@/lib/i18n';
+
+interface Props {
+  lang: Lang;
+  active: 'listings' | 'favorites' | 'owners' | 'agency';
+}
+
+const { lang, active } = Astro.props;
+const links = [
+  { id: 'listings', path: '/biens', label: 'nav.listings', icon: Search },
+  { id: 'favorites', path: '/favoris', label: 'page.favorites.title', icon: Heart },
+  { id: 'owners', path: '/proprietaires', label: 'nav.owners', icon: UsersRound },
+  { id: 'agency', path: '/contact', label: 'contact.info.agency', icon: Building2 },
+];
+---
+
+<nav aria-label={t('site.name', lang)} data-chat-obstruction class="mobile-shortcuts">
+  {links.map(({ id, path, label, icon: Icon }) => (
+    <a href={localizedPath(path, lang)} aria-current={id === active ? 'page' : undefined}>
+      <Icon aria-hidden="true" size={19} />
+      <span>{t(label, lang)}</span>
+    </a>
+  ))}
+</nav>
+
+<style>
+  .mobile-shortcuts { display: none; }
+
+  @media (max-width: 767px) {
+    .mobile-shortcuts {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      position: fixed;
+      inset: auto 0 0;
+      z-index: 39;
+      gap: 2px;
+      padding: 4px max(4px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom)) max(4px, env(safe-area-inset-left));
+      border-top: 1px solid hsl(var(--clay));
+      color: hsl(var(--foreground));
+      background-color: hsl(var(--background));
+      box-shadow: 0 -8px 24px -16px hsl(var(--ink) / .34);
+    }
+
+    .mobile-shortcuts a {
+      display: flex;
+      min-block-size: 48px;
+      min-inline-size: 0;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 4px;
+      border-radius: 12px;
+      padding: 4px 2px;
+      overflow-wrap: anywhere;
+      font-size: .6875rem;
+      font-weight: 600;
+      line-height: 1.15;
+    }
+
+    .mobile-shortcuts a[aria-current] {
+      background: hsl(var(--primary) / .11);
+      color: hsl(var(--primary));
+    }
+
+    @media not (prefers-reduced-transparency: reduce) {
+      .mobile-shortcuts {
+        background: hsl(var(--background) / .95);
+        backdrop-filter: blur(12px);
+      }
+    }
+
+    :global(body:has(.mobile-shortcuts)) {
+      padding-bottom: calc(70px + env(safe-area-inset-bottom));
+    }
+  }
+</style>

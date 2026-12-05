@@ -1,6 +1,6 @@
 ---
 import HeroSearch from './HeroSearch.tsx';
-import { t, type Lang } from '@/lib/i18n';
+import { localizedPath, t, type Lang } from '@/lib/i18n';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -22,7 +22,7 @@ const { lang } = Astro.props;
 
   <!-- Sun (with dashed orbital rings via .sun-rings ::before/::after in globals.css) -->
   <div
-    class="sun-rings absolute left-1/2 top-[48%] w-[560px] h-[560px] rounded-full -translate-x-1/2 -translate-y-1/2 z-[1] max-w-[80vw] max-h-[80vw]"
+    class="sun-rings absolute left-1/2 top-[62%] lg:top-[48%] w-[560px] h-[560px] rounded-full -translate-x-1/2 -translate-y-1/2 z-[1] max-w-[80vw] max-h-[80vw]"
     style="background:radial-gradient(circle at 35% 35%, #ffd590, #f5a552 40%, #F08826 65%, #d6620e 100%); box-shadow:0 0 120px 30px rgba(245,165,82,.45),0 0 260px 80px rgba(240,136,38,.25);"
     data-parallax="-0.18"
   >
@@ -68,25 +68,25 @@ const { lang } = Astro.props;
   <!-- Content: 1320 px max, asymmetric 160 px top / 120 px bottom padding,
        1.2fr × 0.8fr grid with the search card aligned to the bottom-right. -->
   <div
-    class="relative z-[5] mx-auto grid items-end gap-[60px] min-h-screen w-full max-w-[1320px] px-5 md:px-8 pt-[120px] pb-[80px] md:pt-[160px] md:pb-[120px] lg:grid-cols-[1.2fr_0.8fr]"
+    class="hero-content relative z-[5] mx-auto grid items-end gap-0 lg:gap-[60px] min-h-0 lg:min-h-screen w-full max-w-[1320px] px-5 lg:px-8 pt-[106px] pb-12 lg:pt-[160px] lg:pb-[120px] lg:grid-cols-[1.2fr_0.8fr]"
   >
     <div>
-      <span class="reveal inline-flex items-center gap-2.5 px-3.5 py-2 rounded-full bg-white/10 border border-white/25 text-[12.5px] font-medium tracking-[0.06em] backdrop-blur">
+      <span class="hero-eyebrow reveal inline-flex items-center gap-2.5 px-3.5 py-2 rounded-full bg-white/10 border border-white/25 text-[12.5px] font-medium tracking-[0.06em] backdrop-blur">
         <span class="w-2 h-2 rounded-full bg-secondary shadow-[0_0_0_4px_rgba(240,136,38,.25)]"></span>
         {t('hero.eyebrow', lang)}
       </span>
 
       <h1
-        class="reveal d1 font-serif font-light text-[clamp(48px,7.2vw,120px)] leading-[0.96] tracking-[-0.02em] mt-6 mb-7 [text-wrap:balance]"
+        class="reveal d1 font-serif font-light text-[clamp(36px,12.3vw,48px)] lg:text-[clamp(48px,7.2vw,120px)] leading-[0.96] tracking-[-0.02em] mt-[18px] mb-[22px] lg:mt-6 lg:mb-7 [text-wrap:balance]"
       >
         {t('hero.title.line1', lang).split(/(au Sénégal|in Senegal|ci Senegaal)/i).map((part, i) => i === 1 ? <em class="italic text-[hsl(var(--secondary)/.9)] font-normal">{part}</em> : part)}
         <br />
         {t('hero.title.line2', lang).split(/(jamm)/i).map((part, i) => i === 1 ? <em class="italic text-[hsl(var(--secondary)/.9)] font-normal">{part}</em> : part)}
       </h1>
 
-      <p class="reveal d2 text-[18px] leading-[1.55] max-w-[540px] opacity-85">{t('hero.subtitle', lang)}</p>
+      <p class="reveal d2 hidden lg:block text-[18px] leading-[1.55] max-w-[540px] opacity-85">{t('hero.subtitle', lang)}</p>
 
-      <div class="reveal d3 flex flex-wrap gap-3.5 mt-9">
+      <div class="reveal d3 hidden lg:flex flex-wrap gap-3.5 mt-9">
         <a
           href="#proprietes"
           class="inline-flex items-center gap-2.5 px-[26px] py-4 rounded-full bg-secondary text-secondary-foreground font-semibold text-[15px] shadow-[0_10px_30px_-4px_rgba(240,136,38,.4)] hover:translate-y-[-2px] hover:shadow-[0_16px_36px_-4px_rgba(240,136,38,.5)] transition"
@@ -108,13 +108,26 @@ const { lang } = Astro.props;
          parallax JS), plus data-parallax="-0.04" so it nudges as you scroll. -->
     <div class="reveal d3 self-end" data-parallax="-0.04">
       <div class="lg:-translate-y-10">
-        <HeroSearch client:visible lang={lang} />
+        <HeroSearch client:load lang={lang} />
       </div>
+    </div>
+    <div class="lg:hidden">
+      <div data-chat-keep-clear class="mt-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm font-semibold">
+        <a href={localizedPath('/estimation', lang)}
+          class="inline-flex min-h-11 items-center justify-center rounded-full border border-white/50 bg-[#151c65] px-4">
+          {t('hero.cta.secondary', lang)}
+        </a>
+        <a href={localizedPath('/biens', lang)}
+          class="inline-flex min-h-11 items-center px-1 underline underline-offset-4">
+          {t('properties.cta.viewAll', lang)}
+        </a>
+      </div>
+      <p class="mt-10 max-w-[540px] text-[17px] leading-relaxed text-white">{t('hero.subtitle', lang)}</p>
     </div>
   </div>
 
   <!-- Scroll cue with looping fill animation -->
-  <div class="absolute left-1/2 bottom-8 -translate-x-1/2 z-[6] text-white text-[11px] tracking-[0.3em] uppercase flex flex-col items-center gap-2.5 opacity-70 pointer-events-none">
+  <div class="absolute left-1/2 bottom-8 -translate-x-1/2 z-[6] text-white text-[11px] tracking-[0.3em] uppercase hidden lg:flex flex-col items-center gap-2.5 opacity-70 pointer-events-none">
     <span>{t('hero.scroll', lang)}</span>
     <span
       class="w-px h-10 bg-gradient-to-b from-white to-transparent"
@@ -122,6 +135,25 @@ const { lang } = Astro.props;
     ></span>
   </div>
 </header>
+
+<style>
+  @media (max-width: 359px) {
+    .hero-content { padding-top: 5.75rem; }
+    .hero-eyebrow { font-size: 0.6875rem; letter-spacing: 0.02em; }
+    .hero-content h1 { font-size: 2.25rem; margin-block: 0.75rem 1rem; }
+  }
+
+  @media (min-width: 640px) and (max-width: 1023px) and (max-height: 500px) {
+    .hero-content {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+      align-items: center;
+      column-gap: 1rem;
+      padding-top: 5.25rem;
+    }
+    .hero-content h1 { font-size: clamp(1.9rem, 5.5vw, 3rem); }
+    .hero-content > :last-child { grid-column: 1 / -1; }
+  }
+</style>
 
 <script is:inline>
   // Stars

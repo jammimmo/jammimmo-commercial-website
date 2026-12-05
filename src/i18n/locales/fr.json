@@ -52,6 +52,7 @@
   "search.placeholder.place": "Ex. Dakar, Almadies, Saly…",
   "search.label.rooms": "Pièces min.",
   "search.label.budget": "Budget max.",
+  "search.moreFilters": "Plus de critères",
   "search.submit": "Rechercher un bien",
 
   "properties.tag": "Annonces sélectionnées",
@@ -217,6 +218,7 @@
   "owner.title": "Vendez ou louez votre bien en confiance.",
   "owner.subtitle": "Vous possédez un appartement, une villa, un terrain ou un local à Dakar, Saly ou ailleurs au Sénégal ? Confiez-le à une agence qui sécurise chaque étape, met votre bien en valeur et ne vous présente que des acquéreurs et locataires déjà qualifiés.",
   "owner.cta.primary": "Demander une estimation gratuite",
+  "owner.cta.entrust": "Confier mon bien",
   "owner.cta.call": "Nous appeler",
   "owner.cta.estimate": "Estimer mon bien en 1 min",
 

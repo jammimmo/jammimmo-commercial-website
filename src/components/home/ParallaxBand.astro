@@ -35,7 +35,7 @@ const { lang } = Astro.props;
 
   <div class="absolute inset-0 grid place-items-center text-center container">
     <div>
-      <div class="font-serif font-light italic text-[clamp(36px,5vw,72px)] leading-tight tracking-tight max-w-[18ch] mx-auto drop-shadow-[0_6px_30px_rgba(0,0,0,.2)]">
+      <div class="font-serif font-light italic text-[clamp(36px,5vw,72px)] leading-tight tracking-tight max-w-[18ch] mx-auto [text-shadow:0_6px_30px_rgba(0,0,0,.2)]">
         {t('band.quote', lang)}
       </div>
       <div class="mt-5 text-sm tracking-[0.2em] uppercase opacity-85">{t('band.sub', lang)}</div>

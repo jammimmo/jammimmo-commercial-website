@@ -12,7 +12,7 @@ interface Props {
    * `pill` = la même variante texte+icône que `CompareToggle` (à côté des actions).
    * `icon` = bouton rond cœur seul, posé en absolute sur la carte (overlay thumbnail).
    */
-  variant?: 'pill' | 'icon';
+  variant?: 'pill' | 'icon' | 'toolbar';
 }
 
 /**
@@ -31,7 +31,8 @@ export default function FavoriteToggle({ reference, title, lang, variant = 'pill
     const onUpdate = () =>
       setActive(readFavorites().some((p) => p.reference === reference));
     window.addEventListener(`${FAVORITES_KEY}:update`, onUpdate);
-    return () => window.removeEventListener(`${FAVORITES_KEY}:update`, onUpdate);
+    window.addEventListener('storage', onUpdate);
+    return () => { window.removeEventListener(`${FAVORITES_KEY}:update`, onUpdate); window.removeEventListener('storage', onUpdate); };
   }, [reference]);
 
   function toggle(e: React.MouseEvent) {
@@ -40,7 +41,7 @@ export default function FavoriteToggle({ reference, title, lang, variant = 'pill
     e.preventDefault();
     e.stopPropagation();
     const list = readFavorites();
-    if (active) {
+    if (list.some(entry => entry.reference === reference)) {
       writeFavorites(list.filter((p) => p.reference !== reference));
       track({ name: 'favorite.removed', props: { ref: reference } });
     } else {
@@ -53,7 +54,7 @@ export default function FavoriteToggle({ reference, title, lang, variant = 'pill
     ? t('property.favorite.remove', lang)
     : t('property.favorite.add', lang);
 
-  if (variant === 'icon') {
+  if (variant !== 'pill') {
     return (
       <button
         type="button"
@@ -62,10 +63,10 @@ export default function FavoriteToggle({ reference, title, lang, variant = 'pill
         aria-label={label}
         title={label}
         className={
-          'absolute top-2.5 right-2.5 z-10 grid place-items-center w-11 h-11 rounded-full shadow-md backdrop-blur-sm transition ' +
+          (variant === 'icon' ? 'absolute top-2.5 right-2.5 z-10 shadow-md ' : 'border border-clay ') + 'grid place-items-center w-11 h-11 rounded-full backdrop-blur-sm transition ' +
           (active
             ? 'bg-terra/95 text-white'
-            : 'bg-white/90 text-foreground hover:bg-white')
+            : variant === 'toolbar' ? 'bg-card text-foreground hover:bg-muted' : 'bg-white/90 text-primary hover:bg-white')
         }
       >
         <Heart

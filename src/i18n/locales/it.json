@@ -52,6 +52,7 @@
   "search.placeholder.place": "Es. Dakar, Almadies, Saly…",
   "search.label.rooms": "Camere min.",
   "search.label.budget": "Budget max.",
+  "search.moreFilters": "Altri filtri",
   "search.submit": "Cerca immobili",
 
   "properties.tag": "Annunci selezionati",
@@ -217,6 +218,7 @@
   "owner.title": "Vendete o affittate il vostro immobile in tutta serenità.",
   "owner.subtitle": "Possedete un appartamento, una villa, un terreno o un locale a Dakar, Saly o altrove in Senegal? Affidatelo a un'agenzia che mette in sicurezza ogni fase, valorizza il vostro immobile e vi presenta solo acquirenti e inquilini già qualificati.",
   "owner.cta.primary": "Richiedere una stima gratuita",
+  "owner.cta.entrust": "Affidare il mio immobile",
   "owner.cta.call": "Chiamateci",
   "owner.cta.estimate": "Stima il mio immobile in 1 min",
 

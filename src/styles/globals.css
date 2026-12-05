@@ -246,3 +246,10 @@
   direction: ltr;
   unicode-bidi: isolate;
 }
+
+/* Keep property comparison above the public dock and the listing contact actions. */
+@media (max-width: 767px) {
+  body:has(.mobile-shortcuts) [data-compare-tray],
+  body:has(.property-detail-bg) [data-compare-tray] { bottom: calc(70px + env(safe-area-inset-bottom)); }
+  body:has(.mobile-shortcuts):has([data-compare-tray]) { padding-bottom: calc(168px + env(safe-area-inset-bottom)); }
+}

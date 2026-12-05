@@ -3,25 +3,46 @@ import ContactForm from '@/components/forms/ContactForm.tsx';
 import PropertyMap from '@/components/property/PropertyMap.tsx';
 import { t, type Lang } from '@/lib/i18n';
 import { SITE, TEL_URI, MAILTO_URI, MAPS_DIRECTIONS_URI } from '@/lib/site-config';
-import { MapPin, Phone, Mail, Navigation } from 'lucide-react';
-interface Props { lang: Lang }
-const { lang } = Astro.props;
+import { MapPin, Phone, Mail, Navigation, MessageCircle } from 'lucide-react';
+interface Props { lang: Lang; standalone?: boolean }
+const { lang, standalone = false } = Astro.props;
+const Heading = standalone ? 'h1' : 'h2';
 const agencyGps = `${SITE.geo.lat}, ${SITE.geo.lng}`;
 ---
 
-<section id="contact" class="py-20 lg:py-[130px] text-white relative overflow-hidden" style="background: radial-gradient(circle at 90% 10%, rgba(240,136,38,.2), transparent 40%), linear-gradient(180deg, hsl(var(--primary)) 0%, hsl(var(--primary) / 0.85) 100%);">
-  <div class="absolute left-[-10%] bottom-[-30%] w-[500px] h-[500px] rounded-full pointer-events-none" style="background:radial-gradient(circle, rgba(240,136,38,.35), transparent 70%);filter:blur(40px);"></div>
+<section id="contact" class:list={['text-white relative overflow-hidden', standalone ? 'pt-9 pb-16 lg:pt-16 lg:pb-24' : 'py-20 lg:py-[130px]']} style="background: radial-gradient(circle at 90% 10%, rgba(240,136,38,.2), transparent 40%), linear-gradient(180deg, hsl(var(--primary)) 0%, hsl(var(--primary) / 0.85) 100%);">
+  <div class="absolute left-[-10%] bottom-[-30%] w-[500px] h-[500px] rounded-full pointer-events-none" style="background:radial-gradient(circle, rgba(240,136,38,.30), transparent 80%);"></div>
   <div class="container relative z-[2]">
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
+    <div class:list={['grid grid-cols-1 lg:grid-cols-2 items-start', standalone ? 'gap-8 lg:gap-16' : 'gap-16']}>
       <div>
         <div class="reveal inline-flex items-center gap-2 text-[12px] font-semibold tracking-wider uppercase text-[hsl(var(--secondary)/.85)] before:content-[''] before:w-6 before:h-px before:bg-[hsl(var(--secondary)/.85)]">
           {t('contact.tag', lang)}
         </div>
-        <h2 class="reveal d1 font-serif font-light text-[clamp(36px,4.8vw,68px)] leading-none tracking-tight mt-3 max-w-[14ch]">
+        <Heading class="reveal d1 font-serif font-light text-[clamp(36px,4.8vw,68px)] leading-none tracking-tight mt-3 max-w-[14ch]">
           <em class="italic text-[hsl(var(--secondary)/.95)] font-normal not-italic">{t('contact.title.line1', lang)}</em><br />
           {t('contact.title.line2', lang)}
-        </h2>
-        <p class="reveal d1 text-white/75 max-w-[46ch] mt-7 mb-9 leading-relaxed text-[16.5px]">{t('contact.lead', lang)}</p>
+        </Heading>
+        {standalone && <nav aria-label={t('nav.contact', lang)} class="grid gap-2 pt-5 sm:grid-cols-2" data-chat-keep-clear>
+          <a href={SITE.whatsappUrl} target="_blank" rel="noopener noreferrer"
+            data-track="whatsapp.tapped" data-track-prop-source="contact"
+            class="flex min-h-12 items-center gap-3 rounded-xl bg-secondary px-4 py-2 font-semibold text-secondary-foreground hover:brightness-105">
+            <MessageCircle aria-hidden="true" className="h-5 w-5 shrink-0" />{t('property.detail.whatsapp', lang)}
+          </a>
+          <a href={TEL_URI} data-track="phone.call.tapped" data-track-prop-source="contact"
+            class="flex min-h-12 items-center gap-3 rounded-xl border border-white/30 bg-white/10 px-4 py-2 font-semibold hover:bg-white/20">
+            <Phone aria-hidden="true" className="h-5 w-5 shrink-0" />{t('property.detail.call', lang)}
+          </a>
+          <a href="#ecrire-agence"
+            class="flex min-h-12 items-center gap-3 rounded-xl border border-white/30 bg-white/10 px-4 py-2 font-semibold hover:bg-white/20">
+            <Mail aria-hidden="true" className="h-5 w-5 shrink-0" />{t('form.title', lang)}
+          </a>
+          <a href={MAPS_DIRECTIONS_URI} target="_blank" rel="noopener noreferrer"
+            data-track="directions.tapped" data-track-prop-source="contact"
+            class="flex min-h-12 items-center gap-3 rounded-xl border border-white/30 bg-white/10 px-4 py-2 font-semibold hover:bg-white/20">
+            <Navigation aria-hidden="true" className="h-5 w-5 shrink-0" />{t('contact.info.directions', lang)}
+          </a>
+        </nav>}
+        <p class="reveal d1 text-white/75 max-w-[46ch] mt-6 mb-6 lg:mt-7 lg:mb-9 leading-relaxed text-[16.5px]">{t('contact.lead', lang)}</p>
 
         <div class="flex flex-col gap-4">
           <div class="reveal d1 flex gap-4 items-start p-5 rounded-2xl bg-white/8 border border-white/15">
@@ -51,7 +72,7 @@ const agencyGps = `${SITE.geo.lat}, ${SITE.geo.lng}`;
               <b class="block text-[11px] tracking-wider uppercase text-white/60 font-semibold mb-1">{t('contact.info.phone', lang)}</b>
               <a href={TEL_URI} data-track="phone.tapped" data-track-prop-source="contact" class="text-[15px] hover:text-secondary">{SITE.phoneDisplay}</a>
               {/* WhatsApp = canal dominant à Dakar → bouton dédié bien visible, en plus de l'appel. */}
-              <div class="flex flex-wrap gap-2 mt-3">
+              {!standalone && <div class="flex flex-wrap gap-2 mt-3">
                 <a
                   href={TEL_URI}
                   data-track="phone.call.tapped"
@@ -73,7 +94,7 @@ const agencyGps = `${SITE.geo.lat}, ${SITE.geo.lng}`;
                   </svg>
                   {t('property.detail.whatsapp', lang)}
                 </a>
-              </div>
+              </div>}
             </div>
           </div>
           <div class="reveal d3 flex gap-4 items-start p-5 rounded-2xl bg-white/8 border border-white/15">
@@ -99,7 +120,7 @@ const agencyGps = `${SITE.geo.lat}, ${SITE.geo.lng}`;
         </div>
       </div>
 
-      <div class="reveal d2">
+      <div id={standalone ? 'ecrire-agence' : undefined} tabindex={standalone ? '-1' : undefined} class="reveal d2 scroll-mt-24">
         <ContactForm client:visible lang={lang} />
       </div>
     </div>
