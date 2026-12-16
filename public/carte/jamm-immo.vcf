@@ -1,0 +1,9 @@
+BEGIN:VCARD
+VERSION:3.0
+N:Jamm Immo;;;;
+FN:Jamm Immo
+ORG:Jamm Immo
+TEL;TYPE=WORK,VOICE:+221769444849
+EMAIL;TYPE=INTERNET,WORK:contact@jammimmo.com
+URL:https://jammimmo.com/
+END:VCARD
