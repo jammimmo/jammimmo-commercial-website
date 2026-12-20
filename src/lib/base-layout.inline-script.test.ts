@@ -7,6 +7,12 @@ const analyticsScript = source.match(
 )?.[1];
 
 describe('BaseLayout analytics bootstrap', () => {
+  it('calls pageview once in a compiled module, never inside an inert template literal', () => {
+    expect(source.match(/trackPageview\(\);/g)).toHaveLength(1);
+    expect(source).toMatch(/<script>\s*import \{ trackPageview \}[^<]*trackPageview\(\);\s*<\/script>/);
+    expect(source).not.toContain("type: 'pageview'");
+  });
+
   it('keeps the conditional inline script discoverable', () => {
     expect(analyticsScript).toBeTruthy();
   });

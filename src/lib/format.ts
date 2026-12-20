@@ -28,9 +28,9 @@ export function formatFCFA(n: number | null | undefined, opts: { suffix?: boolea
 }
 
 /** "850 000 FCFA / mois" for rentals */
-export function formatRentalPrice(price: number, transactionType: string): string {
+export function formatRentalPrice(price: number, transactionType: string, lang: Lang = 'fr'): string {
   return transactionType === 'Location'
-    ? `${formatFCFA(price)} / mois`
+    ? `${formatFCFA(price)} ${t('property.price.perMonth', lang)}`
     : formatFCFA(price);
 }
 
@@ -40,8 +40,9 @@ export function isolateCurrencyAmount(amount: string, lang: Lang): string {
 }
 
 export function formatListingPrice(price: number, transactionType: string, lang: Lang, intent = ''): string {
-  if (transactionType !== 'Vente & Location') return isolateCurrencyAmount(formatRentalPrice(price, transactionType), lang);
-  if (intent === 'Vente' || !Number.isFinite(price) || price <= 0) return t('property.price.onRequest', lang);
+  if (!Number.isFinite(price) || price <= 0) return t('property.price.onRequest', lang);
+  if (transactionType !== 'Vente & Location') return isolateCurrencyAmount(formatRentalPrice(price, transactionType, lang), lang);
+  if (intent === 'Vente') return t('property.price.onRequest', lang);
   return `${t('property.detail.rentalPrice', lang)} : ${isolateCurrencyAmount(formatFCFA(price), lang)}`;
 }
 

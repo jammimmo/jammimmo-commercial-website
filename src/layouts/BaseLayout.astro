@@ -112,7 +112,7 @@ const mobileShortcuts = route === '/biens' ? 'listings'
 
     <Header lang={lang} solid={solidNav} />
     <main id="main" class={solidNav ? 'pt-[78px]' : ''}><slot /></main>
-    <ChatWidget client:idle reserveBottom={Boolean(hideWhatsappFab)} />
+    <ChatWidget client:idle lang={lang} reserveBottom={Boolean(hideWhatsappFab)} />
     <Footer lang={lang} />
     {mobileShortcuts && <MobileShortcuts lang={lang} active={mobileShortcuts} />}
 
@@ -143,47 +143,16 @@ const mobileShortcuts = route === '/biens' ? 'listings'
       `}></script>
     )}
 
-    {/* Custom OSS analytics — posts events to the estate-flow worker so
-        leads, conversions, and custom events live in our own Supabase
-        (queryable in estate-flow /analytics). Auto-fires a pageview on first
-        idle frame; user-action events fire via track() in src/lib/analytics.ts.
-        Skipped silently when PUBLIC_ANALYTICS_ENDPOINT is unset. */}
-    {analyticsEndpoint && (
-      <script is:inline define:vars={{ endpoint: analyticsEndpoint }}>{`
-        (function () {
-          var fire = function () {
-            try {
-              var sidKey = 'jamm.analytics.sid';
-              var sid = sessionStorage.getItem(sidKey);
-              if (!sid) {
-                sid = (crypto && crypto.randomUUID) ? crypto.randomUUID() : 's_' + Math.random().toString(36).slice(2);
-                sessionStorage.setItem(sidKey, sid);
-              }
-              var p = new URLSearchParams(location.search);
-              var body = {
-                type: 'pageview',
-                session_id: sid,
-                page_path: location.pathname,
-                page_title: document.title,
-                referrer: document.referrer || undefined,
-                language: navigator.language,
-                utm_source: p.get('utm_source') || undefined,
-                utm_medium: p.get('utm_medium') || undefined,
-                utm_campaign: p.get('utm_campaign') || undefined,
-              };
-              var json = JSON.stringify(body);
-              var url = endpoint.replace(/\\/$/, '') + '/api/analytics/track';
-              if (navigator.sendBeacon) {
-                if (navigator.sendBeacon(url, new Blob([json], { type: 'application/json' }))) return;
-              }
-              fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: json, keepalive: true, mode: 'cors', credentials: 'omit' }).catch(function () {});
-            } catch (_) { /* swallow */ }
-          };
-          if ('requestIdleCallback' in window) requestIdleCallback(fire);
-          else setTimeout(fire, 0);
-        })();
-      `}</script>
-    )}
+    <script>
+      import { trackPageview } from '@/lib/analytics';
+      import { rememberPublication, prepareWhatsApp } from '@/lib/pilot-attribution';
+
+      rememberPublication();
+      document.addEventListener('click', prepareWhatsApp, { capture: true });
+      // Run actual compiled JS once per document. Raw template strings in
+      // is:inline scripts would be evaluated as text, never as a function.
+      trackPageview();
+    </script>
 
     <script>
       // IntersectionObserver-based reveal for elements with .reveal class.
@@ -228,9 +197,7 @@ const mobileShortcuts = route === '/biens' ? 'listings'
             try {
               var body = JSON.stringify({ type: 'event', session_id: sid(), name: name, props: props, page_path: location.pathname });
               var url = base + '/api/analytics/track';
-              if (!(navigator.sendBeacon && navigator.sendBeacon(url, new Blob([body], { type: 'application/json' })))) {
-                fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body, keepalive: true, mode: 'cors', credentials: 'omit' }).catch(function () {});
-              }
+              fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body, keepalive: true, mode: 'cors', credentials: 'omit' }).catch(function () {});
             } catch (_) {}
           }
           try { if (typeof window.clarity === 'function') window.clarity('event', name); } catch (_) {}

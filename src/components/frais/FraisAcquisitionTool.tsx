@@ -18,6 +18,7 @@
  * libre déjà accepté par l'union) + le deeplink WhatsApp. Aucun nouvel endpoint,
  * aucun secret. Design-system calqué sur RentabiliteTool / ContactForm.
  */
+import { withPublication } from '@/lib/pilot-attribution';
 import { useMemo, useState } from 'react';
 import { Loader2, ArrowRight, ArrowLeft, Check, ReceiptText, Sparkles, Landmark } from 'lucide-react';
 import { t, type Lang } from '@/lib/i18n';
@@ -93,7 +94,7 @@ export default function FraisAcquisitionTool({ lang }: Props) {
       const res = await fetch('/api/leads', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ full_name: fullName, phone: phone.trim(), message: recap }),
+        body: JSON.stringify({ full_name: fullName, phone: phone.trim(), message: withPublication(recap) }),
       });
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));

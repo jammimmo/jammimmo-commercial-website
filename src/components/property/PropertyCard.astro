@@ -1,5 +1,5 @@
 ---
-import { resolveListingText } from '@/lib/listing-localization';
+import { listingPresentation } from '@/lib/listing-contact';
 import type { PublicProperty } from '@/types/property';
 import { formatListingPrice, formatLocation } from '@/lib/format';
 import { formatPublicRef } from '@/lib/reference';
@@ -19,7 +19,7 @@ interface Props {
 }
 
 const { property: p, lang, hideCompare = false, delay = '' } = Astro.props;
-const localizedText = resolveListingText(p, lang);
+const localizedText = listingPresentation(p, lang);
 
 const statusBadge = getStatusBadge(p.status);
 const transactionBadge = getTransactionBadge(p.transaction_type);
@@ -68,7 +68,7 @@ const [phA, phB] = palette[hash]!;
         >
           <img
             src={videoThumb}
-            alt={`Visite vidéo — ${localizedText.title}`}
+            alt={`${t('common.videoTour', lang)} — ${localizedText.title}`}
             loading="lazy"
             decoding="async"
             class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
@@ -181,7 +181,7 @@ const [phA, phB] = palette[hash]!;
     </a>
 
     <div class="flex flex-wrap gap-3.5 text-[13px] text-muted-foreground mt-1">
-      {p.bedrooms > 0 && <span class="inline-flex items-center gap-1.5">🛏 {p.bedrooms} ch.</span>}
+      {p.bedrooms > 0 && <span class="inline-flex items-center gap-1.5">🛏 {t('property.facts.bedrooms', lang)} · {p.bedrooms}</span>}
       {p.surface > 0 && <span class="inline-flex items-center gap-1.5">📐 {p.surface} m²</span>}
       {p.commodities.slice(0, 2).map((c) => <span class="inline-flex items-center gap-1.5">✓ {c}</span>)}
     </div>

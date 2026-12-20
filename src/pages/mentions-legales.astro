@@ -1,11 +1,9 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { SITE, MAILTO_URI, TEL_URI } from '@/lib/site-config';
-import { getLang } from '@/lib/i18n';
 
 export const prerender = true;
 
-const lang = getLang(Astro.url);
 const title = 'Mentions légales — Jamm Immobilier';
 const description =
   "Éditeur du site, hébergement, propriété intellectuelle et contact de l'agence Jamm Immobilier à Dakar.";
@@ -33,18 +31,17 @@ const canonical = 'https://jammimmo.com/mentions-legales/';
             <strong>{SITE.agencyName}</strong><br />
             Agence immobilière établie à {SITE.agencyCity}, Sénégal.<br />
             Adresse : {SITE.address.display}<br />
-            {/* TODO: numéro NINEA / Registre de Commerce à compléter par l'agence */}
-            NINEA / RC : <em>à préciser</em><br />
             Téléphone : <a href={TEL_URI} class="text-primary hover:underline">{SITE.phoneDisplay}</a><br />
             E-mail : <a href={MAILTO_URI} class="text-primary hover:underline">{SITE.email}</a>
           </p>
         </section>
 
         <section>
-          <h2 class="font-serif text-2xl mb-3">Directeur de la publication</h2>
+          <h2 class="font-serif text-2xl mb-3">Immatriculation et direction de la publication</h2>
           <p class="text-muted-foreground leading-relaxed">
-            {/* TODO: à compléter par l'agence */}
-            <em>Nom et qualité à préciser</em>.
+            Pour demander le NINEA ou le numéro d’inscription au registre du commerce de l’agence,
+            ou pour contacter la direction de la publication, écrivez à
+            {' '}<a href={MAILTO_URI} class="text-primary hover:underline">{SITE.email}</a>.
           </p>
         </section>
 
@@ -111,7 +108,7 @@ const canonical = 'https://jammimmo.com/mentions-legales/';
         </section>
 
         <p class="text-xs text-muted-foreground/70 pt-4 border-t border-clay/40">
-          Dernière mise à jour : mai 2026.
+          Dernière mise à jour : décembre 2026.
         </p>
       </div>
     </div>

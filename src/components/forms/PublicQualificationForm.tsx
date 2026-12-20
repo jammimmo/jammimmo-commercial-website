@@ -1,3 +1,4 @@
+import { withPublication } from '@/lib/pilot-attribution';
 import { useId, useRef, useState, type ReactNode } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { t, getDir, type Lang } from '@/lib/i18n';
@@ -77,7 +78,7 @@ export default function PublicQualificationForm({ lang, prefill = {}, propertyRe
     const result = validate('all');
     if (!result.valid || !result.parsed.ok || !result.person.success) return;
     try {
-      const sealed = sealQualifiedSubmission({ ...result.person.data, qualification: result.parsed.value });
+      const sealed = sealQualifiedSubmission({ ...result.person.data, message: withPublication(result.person.data.message), qualification: result.parsed.value });
       setSubmission(sealed); void send(sealed, 'submit');
     } catch (error) {
       const found: Record<string, string> = {};

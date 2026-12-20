@@ -1,4 +1,5 @@
 ---
+import { contactWhatsApp } from '@/lib/listing-contact';
 import ContactForm from '@/components/forms/ContactForm.tsx';
 import PropertyMap from '@/components/property/PropertyMap.tsx';
 import { t, type Lang } from '@/lib/i18n';
@@ -23,7 +24,7 @@ const agencyGps = `${SITE.geo.lat}, ${SITE.geo.lng}`;
           {t('contact.title.line2', lang)}
         </Heading>
         {standalone && <nav aria-label={t('nav.contact', lang)} class="grid gap-2 pt-5 sm:grid-cols-2" data-chat-keep-clear>
-          <a href={SITE.whatsappUrl} target="_blank" rel="noopener noreferrer"
+          <a href={contactWhatsApp(lang)} target="_blank" rel="noopener noreferrer"
             data-track="whatsapp.tapped" data-track-prop-source="contact"
             class="flex min-h-12 items-center gap-3 rounded-xl bg-secondary px-4 py-2 font-semibold text-secondary-foreground hover:brightness-105">
             <MessageCircle aria-hidden="true" className="h-5 w-5 shrink-0" />{t('property.detail.whatsapp', lang)}
@@ -82,7 +83,7 @@ const agencyGps = `${SITE.geo.lat}, ${SITE.geo.lng}`;
                   <Phone className="w-4 h-4" strokeWidth={2} />{t('property.detail.call', lang)}
                 </a>
                 <a
-                  href={SITE.whatsappUrl}
+                  href={contactWhatsApp(lang)}
                   target="_blank"
                   rel="noopener noreferrer"
                   data-track="whatsapp.tapped"

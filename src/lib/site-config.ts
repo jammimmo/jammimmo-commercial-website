@@ -76,10 +76,11 @@ export const SITE: SiteConfig = {
     ],
   },
   socials: {
-    facebook: 'https://www.facebook.com/jammimmo',
-    instagram: 'https://www.instagram.com/jammimmo',
-    linkedin: 'https://www.linkedin.com/company/jammimmo',
-    youtube: 'https://www.youtube.com/@jammimmo',
+    // Public profile linked from the agency's YouTube channel, distinct from the Graph API page ID.
+    facebook: 'https://www.facebook.com/profile.php?id=61593917523348',
+    instagram: 'https://www.instagram.com/jamm.immo/',
+    linkedin: 'https://www.linkedin.com/company/jamm-immo/',
+    youtube: 'https://www.youtube.com/@Jamm.immo221',
   },
   legal: {
     mentions: '/mentions-legales',

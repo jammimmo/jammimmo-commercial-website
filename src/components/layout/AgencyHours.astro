@@ -1,0 +1,17 @@
+---
+import type { Lang } from '@/lib/i18n';
+import { SITE } from '@/lib/site-config';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+// Use the same opening hours as the LocalBusiness schema, with localized weekday names.
+const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const shortDay = new Intl.DateTimeFormat(lang, { weekday: 'short', timeZone: 'UTC' });
+const weekday = (day: string) => shortDay.format(Date.UTC(2023, 0, 1 + days.indexOf(day)));
+---
+{SITE.hours.spec.map(({ days, opens, closes }) => (
+  <span class="block">
+    {weekday(days[0]!)}{days.length > 1 && ` – ${weekday(days[days.length - 1]!)}`}
+    {' '}<bdi dir="ltr">{opens} – {closes}</bdi>
+  </span>
+))}

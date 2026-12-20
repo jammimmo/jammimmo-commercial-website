@@ -86,23 +86,14 @@ interface EventBody extends BaseBody {
   page_path?: string;
 }
 
-/**
- * Post to the worker using `sendBeacon` first (survives page unload), falling
- * back to `fetch` with `keepalive: true`. Either way, the call is fire-and-
- * forget — we never await it from the UX path.
- */
+// The Worker allows anonymous CORS. JSON beacons use credentials and can be
+// dropped after preflight even when sendBeacon returns true. Use one request.
 function postToWorker(path: string, body: PageviewBody | EventBody): void {
   const base = endpoint();
   if (!base) return; // worker not configured → skip silently
   const url = `${base}${path}`;
   try {
     const json = JSON.stringify(body);
-    if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
-      const blob = new Blob([json], { type: 'application/json' });
-      if (navigator.sendBeacon(url, blob)) return;
-    }
-    // Fallback for browsers without sendBeacon support OR when it fails (the
-    // queue is full): fetch with keepalive still completes after unload.
     void fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -121,10 +112,15 @@ function utmParams(): Pick<PageviewBody, 'utm_source' | 'utm_medium' | 'utm_camp
   if (typeof window === 'undefined') return {};
   try {
     const p = new URLSearchParams(window.location.search);
+    const tag = (name: string) => {
+      const values = p.getAll(name);
+      const value = values[0];
+      return values.length === 1 && /^[a-z0-9_-]{1,96}$/i.test(value) && !/(?:\d[-_]?){7}/.test(value) ? value : undefined;
+    };
     return {
-      utm_source: p.get('utm_source') || undefined,
-      utm_medium: p.get('utm_medium') || undefined,
-      utm_campaign: p.get('utm_campaign') || undefined,
+      utm_source: tag('utm_source'),
+      utm_medium: tag('utm_medium'),
+      utm_campaign: tag('utm_campaign'),
     };
   } catch {
     return {};
@@ -133,14 +129,14 @@ function utmParams(): Pick<PageviewBody, 'utm_source' | 'utm_medium' | 'utm_camp
 
 /** Fire a pageview to the worker + Clarity. Called once per route load. */
 export function trackPageview(): void {
-  if (typeof window === 'undefined') return;
+  if (typeof window === 'undefined' || !endpoint()) return;
   const sid = getSessionId();
   postToWorker('/api/analytics/track', {
     type: 'pageview',
     session_id: sid,
     page_path: window.location.pathname,
     page_title: typeof document !== 'undefined' ? document.title : undefined,
-    referrer: typeof document !== 'undefined' ? document.referrer || undefined : undefined,
+    referrer: typeof document !== 'undefined' ? document.referrer.split(/[?#]/)[0] || undefined : undefined,
     language: typeof navigator !== 'undefined' ? navigator.language : undefined,
     ...utmParams(),
   });

@@ -112,7 +112,7 @@ export default function MiniCard({ property: p, href, active, lang = 'fr', price
           {p.bedrooms > 0 && (
             <span className="inline-flex items-center gap-1">
               <Bed className="w-3.5 h-3.5" />
-              {p.bedrooms} ch
+              {t('property.facts.bedrooms', lang)} · {p.bedrooms}
             </span>
           )}
           {p.surface > 0 && (

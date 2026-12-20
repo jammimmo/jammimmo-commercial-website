@@ -1,5 +1,6 @@
 ---
 import BrandMark from './BrandMark.astro';
+import AgencyHours from './AgencyHours.astro';
 import LanguageSwitcher from './LanguageSwitcher.tsx';
 import { t, type Lang, localizedPath, LANGS } from '@/lib/i18n';
 import { SITE, TEL_URI, MAPS_DIRECTIONS_URI } from '@/lib/site-config';
@@ -266,16 +267,16 @@ const langItems = LANGS.map((code) => ({
           </a>
           <a href={MAPS_DIRECTIONS_URI} target="_blank" rel="noopener noreferrer" data-track="directions.tapped" data-track-prop-source="drawer" class="flex flex-col items-center gap-1.5 py-3 rounded-2xl bg-secondary/10 border border-secondary/25 hover:border-secondary text-secondary-strong transition">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l19-9-9 19-2-8-8-2z"/></svg>
-            <span class="text-[11px] font-semibold">Itinéraire</span>
+            <span class="text-[11px] font-semibold">{t('contact.info.directions', lang)}</span>
           </a>
         </div>
-        <a href={TEL_URI} class="mt-3 block text-center font-serif text-[19px] tracking-tight hover:text-primary transition">{SITE.phoneDisplay}</a>
-        <p class="mt-1 text-center text-[12px] text-muted-foreground">{SITE.hours.display}</p>
+        <a href={TEL_URI} class="mt-3 block text-center font-serif text-[19px] tracking-tight hover:text-primary transition"><bdi dir="ltr">{SITE.phoneDisplay}</bdi></a>
+        <p class="mt-1 text-center text-[12px] text-muted-foreground">{t('footer.hours', lang)} <AgencyHours lang={lang} /></p>
       </div>
 
       {/* Language + socials */}
-      <div class="flex items-center justify-between gap-4 pt-1">
-        <div class="flex gap-1.5" role="group" aria-label="Langue">
+      <div class="flex flex-wrap items-center justify-between gap-4 pt-1">
+        <div class="flex flex-wrap gap-1.5" role="group" aria-label="Langue">
           {langItems.map((l) => (
             <a
               href={l.href}
@@ -299,6 +300,11 @@ const langItems = LANGS.map((code) => ({
           {SITE.socials.facebook && (
             <a aria-label="Facebook" href={SITE.socials.facebook} target="_blank" rel="noopener noreferrer" class="w-10 h-10 rounded-full bg-muted border border-clay grid place-items-center hover:border-primary hover:text-primary transition">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M13 22v-8h3l1-4h-4V7.5c0-1.1.5-2 2-2h2V2h-3c-3 0-5 2-5 5v3H6v4h3v8z"/></svg>
+            </a>
+          )}
+          {SITE.socials.youtube && (
+            <a aria-label="YouTube" href={SITE.socials.youtube} target="_blank" rel="noopener noreferrer" class="w-10 h-10 rounded-full bg-muted border border-clay grid place-items-center hover:border-primary hover:text-primary transition">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M6 4a4 4 0 0 0-4 4v8a4 4 0 0 0 4 4h12a4 4 0 0 0 4-4V8a4 4 0 0 0-4-4H6Zm4 4.5 6 3.5-6 3.5V8.5Z" /></svg>
             </a>
           )}
           {SITE.socials.linkedin && (

@@ -75,7 +75,10 @@ export function resolveListingText(property: ListingText & { translations?: List
   if (TEXT_KEYS.some(key => source[key].length > LISTING_TEXT_LIMITS[key])) return { ...source, translated: false };
   if (lang !== 'fr' && LISTING_TRANSLATION_LOCALES.some(locale => locale === lang) && record(property.translations)) {
     const translated = translationFor(source, own(property.translations, lang));
-    if (translated) return { ...translated, translated: TEXT_KEYS.some(key => source[key].trim().length > 0) };
+    // A mirror of the original is not evidence of translation.
+    if (translated && TEXT_KEYS.some(key => source[key].trim() !== translated[key].trim())) {
+      return { ...translated, translated: true };
+    }
   }
   return { ...source, translated: false };
 }

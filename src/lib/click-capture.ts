@@ -9,7 +9,7 @@
  * nearest id/data-attr). Never text content, never form values.
  *
  * Throttled to avoid flooding the worker on rapid clicks. Fire-and-forget via
- * sendBeacon so it never blocks the UX.
+ * credential-free keepalive fetch for the cross-origin Worker.
  */
 
 const SESSION_STORAGE_KEY = 'jamm.analytics.sid';
@@ -69,9 +69,6 @@ function send(x: number, y: number, selector: string | undefined): void {
   });
   const url = `${base}/api/analytics/click`;
   try {
-    if (navigator.sendBeacon) {
-      if (navigator.sendBeacon(url, new Blob([body], { type: 'application/json' }))) return;
-    }
     void fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

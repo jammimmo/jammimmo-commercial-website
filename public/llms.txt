@@ -1,6 +1,6 @@
 # Jamm Immobilier
 
-> Agence immobilière sénégalaise basée à Dakar (Sacré-Cœur 3). Vente, location, gestion locative et accompagnement de projet immobilier — de Dakar à Saly, Mbour, Thiès et Saint-Louis. Chaque annonce est vérifiée par l'agence avant publication. Site disponible en 6 langues (français, anglais, wolof, espagnol, italien, arabe) avec des outils gratuits d'estimation, de budget, de rentabilité et de calcul des frais d'acquisition.
+> Agence immobilière sénégalaise basée à Dakar (Sacré-Cœur 3). Vente, location, gestion locative et accompagnement de projet immobilier — de Dakar à Saly, Mbour, Thiès et Saint-Louis. Les visiteurs peuvent indiquer la référence du bien pour demander à l’agence de confirmer sa disponibilité, son prix et les pièces consultées. Site disponible en 6 langues (français, anglais, wolof, espagnol, italien, arabe) avec des outils gratuits d'estimation, de budget, de rentabilité et de calcul des frais d'acquisition.
 
 ## À propos
 - Nom : Jamm Immobilier
@@ -71,4 +71,4 @@ Guides pratiques et sourcés (français) :
 - Plan du site : https://jammimmo.com/sitemap.xml
 - 6 langues : FR (par défaut), EN (/en/), WO (/wo/), ES (/es/), IT (/it/), AR (/ar/, RTL)
 - Les prix sont en FCFA (XOF). Les annonces sont vérifiées par l'agence avant publication.
-- Dernière mise à jour : 2026-06-24
+- Dernière mise à jour : 2026-12-21

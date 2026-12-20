@@ -1,6 +1,6 @@
 import { collectionCopy } from '@/lib/saved-search-copy';
 import { X } from 'lucide-react';
-import { resolveListingText } from '@/lib/listing-localization';
+import { listingPresentation } from '@/lib/listing-contact';
 import { useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { t, type Lang, localizedPath } from '@/lib/i18n';
@@ -107,7 +107,7 @@ export default function CompareTable({ lang }: Props) {
           <caption className="sr-only">{t('page.compare.title', lang)}</caption>
           <colgroup><col className="w-[5.75rem] sm:w-36" />{data.map(p => <col key={p.reference}/>)}</colgroup>
           <thead><tr><td className="sticky start-0 z-10 border-b border-clay bg-card" />
-            {data.map(p => { const title = resolveListingText(p, lang).title; return <th key={p.reference} scope="col" className="border-b border-s border-clay p-2 text-start align-top sm:p-4">
+            {data.map(p => { const title = listingPresentation(p, lang).title; return <th key={p.reference} scope="col" className="border-b border-s border-clay p-2 text-start align-top sm:p-4">
               <a href={localizedPath('/biens/' + encodeURIComponent(p.reference.toLowerCase()), lang)} className="block font-serif text-base font-medium text-primary">
                 {p.images[0] && <img src={p.images[0]} alt="" width="220" height="130" loading="lazy" className="mb-2 aspect-[16/10] w-full rounded object-cover" />}<span className="line-clamp-3">{title}</span>
               </a><button type="button" aria-label={t('property.compare.remove', lang) + ' · ' + title}
@@ -126,7 +126,7 @@ export default function CompareTable({ lang }: Props) {
       <RecallCta
         lang={lang}
         keyPrefix="page.compare.recall"
-        items={data.map((p) => ({ reference: p.reference, title: resolveListingText(p, lang).title }))}
+        items={data.map((p) => ({ reference: p.reference, title: listingPresentation(p, lang).title }))}
       />
     </div>
   );

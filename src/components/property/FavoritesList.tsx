@@ -4,7 +4,7 @@ import { t, type Lang, localizedPath } from '@/lib/i18n';
 import { FAVORITES_KEY, readFavorites, clearFavorites, type FavoriteEntry } from '@/lib/favorites';
 import { COMPARE_KEY, readCompare } from '@/lib/compare';
 import { formatListingPrice, formatLocation } from '@/lib/format';
-import { resolveListingText } from '@/lib/listing-localization';
+import { listingPresentation } from '@/lib/listing-contact';
 import { collectionCopy } from '@/lib/saved-search-copy';
 import type { PublicProperty } from '@/types/property';
 import { SavedSearches } from './SavedSearches';
@@ -73,7 +73,7 @@ function FavoriteProperties({ lang }: { lang: Lang }) {
     <div className="mb-2 flex items-center justify-between gap-3 text-sm"><p>{t('page.favorites.count', lang).replace('{count}', String(data.length))}</p>
       <button className="min-h-11 text-terra underline" type="button" onClick={() => { if (window.confirm(t('page.favorites.clearConfirm', lang))) clearFavorites(); }}>{t('page.favorites.clear', lang)}</button></div>
     <ul className="divide-y divide-clay rounded-xl border border-clay bg-card px-3">
-      {data.map(p => { const text = resolveListingText(p, lang); const link = localizedPath('/biens/' + encodeURIComponent(p.reference.toLowerCase()), lang);
+      {data.map(p => { const text = listingPresentation(p, lang); const link = localizedPath('/biens/' + encodeURIComponent(p.reference.toLowerCase()), lang);
         return <li key={p.reference} className="grid grid-cols-[minmax(74px,28%)_minmax(0,1fr)_44px] items-start gap-3 py-3">
           <a href={link} aria-label={text.title} className="block aspect-square overflow-hidden rounded-lg bg-muted sm:aspect-[4/3]">{p.images[0] ?
             <img width="250" height="240" className="h-full w-full object-cover" src={p.images[0]} alt="" loading="lazy"/> : <Building2 className="m-auto h-full w-7 text-muted-foreground" />}</a>
@@ -89,6 +89,6 @@ function FavoriteProperties({ lang }: { lang: Lang }) {
       {compareCount >= 2 ? <a href={localizedPath('/comparer', lang)} className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary px-3 font-semibold text-primary-foreground"><Scale className="size-5" />{c.compare} ({compareCount})</a>
         : <p className="flex items-center gap-2 rounded-xl border border-clay bg-card px-4 py-3 text-sm"><Scale className="size-5 shrink-0 text-primary" />{c.choose}</p>}
     </div>
-    <RecallCta lang={lang} keyPrefix="page.favorites.recall" items={data.map(p => ({ reference: p.reference, title: resolveListingText(p, lang).title }))} />
+    <RecallCta lang={lang} keyPrefix="page.favorites.recall" items={data.map(p => ({ reference: p.reference, title: listingPresentation(p, lang).title }))} />
   </div>;
 }

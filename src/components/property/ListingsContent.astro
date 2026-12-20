@@ -3,13 +3,17 @@ import { listPublicProperties } from '@/lib/supabase.build';
 import ListingsView from './ListingsView.tsx';
 import CompareBar from './CompareBar.tsx';
 import { t, getLang, localizedPath } from '@/lib/i18n';
-import { resolveListingText, listingDisplayView } from '@/lib/listing-localization';
+import { listingDisplayView } from '@/lib/listing-localization';
+import { listingPresentation } from '@/lib/listing-contact';
 import { serializeJsonLd } from '@/lib/json-ld';
 
 const lang = getLang(Astro.url);
 // The validated artifact is bounded at preparation. Do not silently hide newer
 // public rows when the catalogue grows beyond the former 200-row page cap.
-const properties = await listPublicProperties();
+const properties = (await listPublicProperties()).map(property => ({
+  ...listingDisplayView(property, lang),
+  title: listingPresentation(property, lang).title,
+}));
 const cities = [...new Set(properties.map((p) => p.city).filter(Boolean))].sort();
 
 // Build a ref → /biens/<ref> map server-side so the React island doesn't
@@ -35,7 +39,7 @@ const listingsLd = {
         '@type': 'ListItem',
         position: i + 1,
         url: `${siteUrl}${hrefByRef[p.reference]}`,
-        name: resolveListingText(p, lang).title,
+        name: p.title,
       })),
     },
   }),
@@ -46,7 +50,7 @@ const listingsLd = {
   <div class="container">
     <div class="max-w-2xl">
       <div class="text-[12px] uppercase tracking-[0.14em] font-semibold text-primary flex items-center gap-2">
-        <span class="w-6 h-px bg-primary"></span>Annonces
+        <span class="w-6 h-px bg-primary"></span>{t('nav.listings', lang)}
       </div>
       <h1 class="font-serif font-light text-[clamp(32px,5vw,56px)] leading-tight tracking-tight mt-2">
         {t('page.listings.title', lang)}
@@ -69,7 +73,7 @@ const listingsLd = {
 
 <ListingsView
   client:only="react"
-  properties={properties.map(property => listingDisplayView(property, lang))}
+  properties={properties}
   cities={cities}
   hrefByRef={hrefByRef}
   lang={lang}
@@ -83,10 +87,10 @@ const listingsLd = {
       {properties.map((p) => (
         <a href={hrefByRef[p.reference]} class="block rounded-2xl border border-clay bg-card overflow-hidden">
           <div class="aspect-[16/10] bg-ink">
-            {p.images[0] && <img src={p.images[0]} alt={resolveListingText(p, lang).title} class="w-full h-full object-cover" />}
+            {p.images[0] && <img src={p.images[0]} alt={p.title} class="w-full h-full object-cover" />}
           </div>
           <div class="p-4">
-            <div class="font-serif text-lg">{resolveListingText(p, lang).title}</div>
+            <div class="font-serif text-lg">{p.title}</div>
             <div class="text-sm text-muted-foreground mt-1">{p.city} · {p.quartier}</div>
           </div>
         </a>
