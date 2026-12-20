@@ -39,6 +39,9 @@ test.describe('Feature en prod — /estimation fourchette de comparables', () =>
     if (await comps.count()) {
       await expect(comps.first()).toBeVisible();
       await expect(page.getByText('Voir ces biens comparables')).toBeVisible();
+      const notice = page.getByRole('note').filter({ hasText: /^Fourchette indicative/ });
+      await expect(notice).toBeVisible();
+      expect(await notice.evaluate((el) => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(14);
       await expect(page.locator('body')).toContainText('FCFA');
     }
   });

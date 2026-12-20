@@ -601,11 +601,12 @@ export default function EstimateTool({ lang, properties = [], hrefByRef = {} }: 
                   {priceSuffix}
                 </span>
               </p>
-              <p className="text-muted-foreground text-xs mt-1.5">
+              <p role="note" className="mt-3 text-sm font-semibold leading-snug text-foreground">
                 {comps.estimate ? t('estimate.comps.rangeLabel', lang) : t('estimate.comps.marketLabel', lang)}
-                {' · '}
-                {t('estimate.comps.basis', lang)} {comps.count} {t('estimate.comps.basisListings', lang)}{' '}
-                {t(`estimate.comps.scope.${comps.basis}`, lang)}
+                <span className="block mt-1 text-[13px] font-normal leading-relaxed text-muted-foreground">
+                  {t('estimate.comps.basis', lang)} {comps.count} {t('estimate.comps.basisListings', lang)}{' '}
+                  {t(`estimate.comps.scope.${comps.basis}`, lang)}
+                </span>
               </p>
 
               {comps.comps.length > 0 && (
@@ -658,7 +659,7 @@ export default function EstimateTool({ lang, properties = [], hrefByRef = {} }: 
                 <ArrowRight className="w-4 h-4" />
               </a>
 
-              <p className="text-muted-foreground text-[11px] mt-3 leading-relaxed">
+              <p className="text-muted-foreground text-[13px] mt-3 leading-relaxed">
                 {t('estimate.comps.disclaimer', lang)}
               </p>
             </div>

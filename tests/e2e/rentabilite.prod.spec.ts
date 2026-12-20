@@ -35,6 +35,9 @@ test.describe('Feature en prod — outil /rentabilite (calcul investisseur)', ()
     // Résultat live : 12 M / 100 M = 12 % brut (déterministe). `.first()` car
     // brut ET net valent 12 % (pas de charges/taxe saisies ici).
     await expect(page.getByText('12 %').first()).toBeVisible();
+    const notice = page.getByRole('note').filter({ hasText: /^Estimation indicative/ });
+    await expect(notice).toBeVisible();
+    expect(await notice.evaluate((el) => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(14);
 
     // Pic d'intention → capture (un seul champ WhatsApp), SANS soumettre.
     await page.getByRole('button', { name: 'Être accompagné' }).click();
