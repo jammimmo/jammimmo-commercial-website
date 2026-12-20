@@ -169,6 +169,10 @@ export default function FraisAcquisitionTool({ lang }: Props) {
                 <span dir="ltr" className="font-semibold text-foreground">{result.effectivePct ?? '—'} %</span>
               </p>
 
+              <p role="note" className="mt-3 text-sm font-semibold leading-snug text-foreground">
+                {t('frais.notice', lang)}
+              </p>
+
               {/* Itemized breakdown */}
               <div className="mt-5 rounded-xl border border-clay bg-card/60 px-4 py-1">
                 <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground pt-3 pb-1">
@@ -187,8 +191,9 @@ export default function FraisAcquisitionTool({ lang }: Props) {
                   </div>
                 ))}
               </div>
-
-              <p className="text-muted-foreground text-[11px] mt-4 leading-relaxed">{t('frais.disclaimer', lang)}</p>
+              <p className="mt-3 text-[13px] leading-relaxed text-muted-foreground">
+                {t('frais.disclaimer', lang)}
+              </p>
             </div>
           ) : (
             <p className="mt-6 text-muted-foreground text-sm text-center py-6 rounded-2xl border border-dashed border-clay">

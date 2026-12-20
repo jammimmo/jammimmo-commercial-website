@@ -195,7 +195,12 @@ export default function RentabiliteTool({ lang }: Props) {
                   value={result.paybackYears != null ? `${result.paybackYears} ${t('rentabilite.result.paybackUnit', lang)}` : '—'}
                 />
               </div>
-              <p className="text-muted-foreground text-[11px] mt-4 leading-relaxed">{t('rentabilite.disclaimer', lang)}</p>
+              <p role="note" className="mt-3 text-sm font-semibold leading-snug text-foreground">
+                {t('rentabilite.notice', lang)}
+              </p>
+              <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">
+                {t('rentabilite.disclaimer', lang)}
+              </p>
             </div>
           ) : (
             <p className="mt-6 text-muted-foreground text-sm text-center py-6 rounded-2xl border border-dashed border-clay">

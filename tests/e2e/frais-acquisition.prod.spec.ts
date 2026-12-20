@@ -38,6 +38,9 @@ test.describe('Feature en prod — outil /frais-acquisition (coût total d\'acha
 
     // Budget total = prix + frais (chiffre unique même en sous-chaîne).
     await expect(page.getByText('109 546 500 FCFA')).toBeVisible();
+    const notice = page.getByRole('note').filter({ hasText: /^Estimation indicative/ });
+    await expect(notice).toBeVisible();
+    expect(await notice.evaluate((el) => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(14);
     // Le détail itémisé est présent. `exact` cible le libellé feuille : sans lui,
     // getByText matche aussi les conteneurs parents (libellé + note + montant),
     // ce qui viole le strict-mode (3 éléments).
