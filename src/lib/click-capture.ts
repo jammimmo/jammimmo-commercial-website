@@ -1,3 +1,4 @@
+import { declinesMeasurement } from './measurement-preferences';
 /**
  * Click capture for heatmaps (Phase B).
  *
@@ -91,7 +92,7 @@ export function initClickCapture(): void {
   document.addEventListener(
     'click',
     (e) => {
-      if ((e.target as Element | null)?.closest?.('[data-chat-private]')) return;
+      if (declinesMeasurement() || (e.target as Element | null)?.closest?.('[data-chat-private], form, input, textarea, select, [contenteditable]')) return;
       const now = Date.now();
       if (now - lastSent < MIN_INTERVAL_MS) return;
       lastSent = now;

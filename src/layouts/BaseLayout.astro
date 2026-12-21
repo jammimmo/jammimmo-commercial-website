@@ -136,6 +136,7 @@ const mobileShortcuts = route === '/biens' ? 'listings'
     {clarityEnabled && (
       <script is:inline set:html={`
         (function(c,l,a,r,i,t,y){
+          if (navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true) return;
           c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
           t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
           y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
@@ -145,10 +146,13 @@ const mobileShortcuts = route === '/biens' ? 'listings'
 
     <script>
       import { trackPageview } from '@/lib/analytics';
+      import { declinesMeasurement } from '@/lib/measurement-preferences';
       import { rememberPublication, prepareWhatsApp } from '@/lib/pilot-attribution';
 
-      rememberPublication();
-      document.addEventListener('click', prepareWhatsApp, { capture: true });
+      if (!declinesMeasurement()) {
+        rememberPublication();
+        document.addEventListener('click', prepareWhatsApp, { capture: true });
+      }
       // Run actual compiled JS once per document. Raw template strings in
       // is:inline scripts would be evaluated as text, never as a function.
       trackPageview();
@@ -183,6 +187,7 @@ const mobileShortcuts = route === '/biens' ? 'listings'
       // Lets static Astro markup (anchors in DetailContent, Footer, drawer)
       // emit events without React boilerplate.
       (function () {
+        if (navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true) return;
         function sid() {
           try {
             var k = 'jamm.analytics.sid';
@@ -225,19 +230,24 @@ const mobileShortcuts = route === '/biens' ? 'listings'
       })();
     </script>
 
-    {/* Heatmap click-capture + session-replay recorder. Both lazy, both gated
-        on PUBLIC_ANALYTICS_ENDPOINT being set, both fire on first idle frame so
-        they never compete with first paint. Replay is additionally sampled
-        (PUBLIC_REPLAY_SAMPLE_RATE) inside the module. */}
-    {analyticsEndpoint && (
-      <script>
-        import('@/lib/click-capture').then((m) => m.initClickCapture());
-        import('@/lib/replay-recorder').then((m) => {
-          const start = () => m.initReplayRecorder();
-          if ('requestIdleCallback' in window) window.requestIdleCallback(start);
-          else setTimeout(start, 1200);
-        });
-      </script>
-    )}
+    <script>
+      // Astro only bundles imports in a top-level script. Nested conditional
+      // scripts previously left raw module aliases in the deployed document.
+      import { declinesMeasurement as optedOut } from '@/lib/measurement-preferences';
+      if (import.meta.env.PUBLIC_ANALYTICS_ENDPOINT && !optedOut()) {
+        const start = () => {
+          void import('@/lib/click-capture').then(m => m.initClickCapture()).catch(() => {});
+          // Don't start recording a new visitor just because they viewed a page.
+          // Resume only the existing session explicitly marked by the app.
+          try {
+            if (sessionStorage.getItem('jamm.analytics.replay') === 'on') {
+              void import('@/lib/replay-recorder').then(m => m.initReplayRecorder()).catch(() => {});
+            }
+          } catch { /* Storage unavailable. */ }
+        };
+        if ('requestIdleCallback' in window) window.requestIdleCallback(start);
+        else setTimeout(start, 1200);
+      }
+    </script>
   </body>
 </html>

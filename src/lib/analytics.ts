@@ -1,3 +1,4 @@
+import { declinesMeasurement } from './measurement-preferences';
 /**
  * Privacy-safe analytics event helper.
  *
@@ -129,7 +130,7 @@ function utmParams(): Pick<PageviewBody, 'utm_source' | 'utm_medium' | 'utm_camp
 
 /** Fire a pageview to the worker + Clarity. Called once per route load. */
 export function trackPageview(): void {
-  if (typeof window === 'undefined' || !endpoint()) return;
+  if (typeof window === 'undefined' || !endpoint() || declinesMeasurement()) return;
   const sid = getSessionId();
   postToWorker('/api/analytics/track', {
     type: 'pageview',
@@ -145,7 +146,7 @@ export function trackPageview(): void {
 
 /** Fire an analytics event. No-op if no tracker is loaded. */
 export function track(event: AnalyticsEvent): void {
-  if (typeof window === 'undefined') return;
+  if (typeof window === 'undefined' || declinesMeasurement()) return;
   const { name, props } = event as { name: string; props?: Record<string, unknown> };
   const sid = getSessionId();
 
