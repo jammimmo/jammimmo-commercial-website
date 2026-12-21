@@ -3,8 +3,8 @@
  * Owner / seller-landlord landing page body ("Page propriétaire", ticket 5.1).
  *
  * STATIC marketing content only — no DB read, no Supabase, no new endpoint.
- * The primary CTA reuses the SAME target as HeroSearch's "Gestion" tab:
- * localizedPath('/contact?subject=gestion', lang). It is a plain internal link
+ * Owner mandate and estimate requests open the contact form with distinct,
+ * editable subjects. Both use plain internal links
  * with NO data-track event (mirrors the Header's /contact CTA) — the page-view
  * is auto-tracked by BaseLayout, and conversion is captured by
  * `lead.form.submitted` on the /contact form itself.
@@ -28,14 +28,10 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 const p = (path: string) => localizedPath(path, lang);
 
-// Same conversion target HeroSearch uses for the "Gestion" tab.
-const ownerCtaHref = p('/contact?subject=gestion');
+const ownerCtaHref = p('/contact/?subject=confier#ecrire-agence');
+const ownerEstimateHref = p('/contact/?subject=estimation#ecrire-agence');
 
-// DISTINCT secondary CTA → the « Estimation express » lead-magnet tool. Plain
-// internal link, NO data-track (mirrors the primary /contact CTA convention
-// above): the page-view is auto-tracked by BaseLayout, and the conversion is
-// captured by `lead.form.submitted` fired inside EstimateTool on submit. The
-// primary CTA (ownerCtaHref) is left UNTOUCHED.
+// The self-service calculator remains available separately.
 const estimationHref = p('/estimation');
 
 // Six owner value props — Services-card archetype, alternating icon tones.
@@ -175,7 +171,7 @@ const benefits = [
 
 {/* ─── Final CTA ─── ContactSection's dark indigo + sun radial gradient,
      used here as a focused conversion closer (no embedded form — we point at
-     the existing /contact?subject=gestion page). */}
+     the contact page with a request for an estimate). */}
 <section class="py-20 lg:py-[130px] text-white relative overflow-hidden" style="background: radial-gradient(circle at 90% 10%, rgba(240,136,38,.2), transparent 40%), linear-gradient(180deg, hsl(var(--primary)) 0%, hsl(var(--primary) / 0.85) 100%);">
   <div class="absolute left-[-10%] bottom-[-30%] w-[500px] h-[500px] rounded-full pointer-events-none" style="background:radial-gradient(circle, rgba(240,136,38,.35), transparent 70%);filter:blur(40px);" aria-hidden="true"></div>
   <div class="container relative z-[2] max-w-[760px] text-center">
@@ -189,7 +185,7 @@ const benefits = [
 
     <div class="reveal d2 flex flex-wrap justify-center gap-3.5">
       <a
-        href={ownerCtaHref}
+        href={ownerEstimateHref}
         class="inline-flex items-center gap-2.5 px-[26px] py-4 rounded-full bg-secondary text-secondary-foreground font-semibold text-[15px] shadow-[0_10px_30px_-4px_rgba(240,136,38,.4)] hover:translate-y-[-2px] hover:shadow-[0_16px_36px_-4px_rgba(240,136,38,.5)] transition"
       >
         {t('owner.cta.primary', lang)}

@@ -59,7 +59,7 @@ export default function HeroSearch({ lang }: Props) {
   function submit(e: React.FormEvent) {
     e.preventDefault();
     if (tab === 'Gestion') {
-      window.location.assign(localizedPath('/contact?subject=gestion', lang));
+      window.location.assign(localizedPath('/contact/?subject=gestion#ecrire-agence', lang));
       return;
     }
     const params = new URLSearchParams();
