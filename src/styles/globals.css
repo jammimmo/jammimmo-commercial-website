@@ -253,3 +253,7 @@
   body:has(.property-detail-bg) [data-compare-tray] { bottom: calc(70px + env(safe-area-inset-bottom)); }
   body:has(.mobile-shortcuts):has([data-compare-tray]) { padding-bottom: calc(168px + env(safe-area-inset-bottom)); }
 }
+
+/* Keep Leaflet's high pane indices local to its map. Otherwise the SVG layer
+   intercepts taps on the fixed contact launcher and bottom bar. */
+.leaflet-container { isolation: isolate; }

@@ -3,7 +3,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import ChatWidget from '@/components/chat/ChatWidget';
-import { contactWhatsApp, listingDescription, listingIntent, listingPresentation } from './listing-contact';
+import { contactWhatsApp, listingDescription, listingIntent, listingPresentation, publicListingTags } from './listing-contact';
 import { LANGS, t } from './i18n';
 import { formatListingPrice } from './format';
 import { SITE } from './site-config';
@@ -14,6 +14,11 @@ const property = {
 } as const;
 
 describe('Localized public listings and contact', () => {
+  it('keeps repair warnings while excluding internal workflow and vague certification labels', () => {
+    expect(publicListingTags(['🌐 À Publier', '✅ Vérifié', '🧱 Travaux à Prévoir', '⭐ Premium'], 'en'))
+      .toEqual(['🧱 Needs work', '⭐ Premium']);
+  });
+
   it.each(LANGS)('keeps each language and transaction distinct in %s', lang => {
     const locale = JSON.parse(readFileSync(new URL('../i18n/locales/' + lang + '.json', import.meta.url), 'utf8'));
     for (const [transaction, intent] of [['Location', 'rent'], ['Vente', 'sale'], ['Vente & Location', 'both']] as const) {

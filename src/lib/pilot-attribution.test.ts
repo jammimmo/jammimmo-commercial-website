@@ -108,6 +108,20 @@ describe('pageview transport', () => {
     expect(body.utm_medium).toBeUndefined();
     expect(JSON.stringify(body)).not.toContain('private');
   });
+  it('ignores measurement and campaign attribution on an explicit opt-out', () => {
+    vi.stubEnv('PUBLIC_ANALYTICS_ENDPOINT', 'https://example.org');
+    const send = vi.fn().mockResolvedValue({});
+    vi.stubGlobal('fetch', send);
+    for (const setting of [{ doNotTrack: '1' }, { globalPrivacyControl: true }]) {
+      vi.stubGlobal('navigator', setting);
+      land('?utm_campaign=' + id);
+      trackPageview();
+      expect(withPublication('Hello')).toBe('Hello');
+      expect(send).not.toHaveBeenCalled();
+      expect(window.sessionStorage.length).toBe(0);
+    }
+  });
+
   it('does not post or allocate a session if measurement is disabled', () => {
     vi.stubEnv('PUBLIC_ANALYTICS_ENDPOINT', '');
     const send = vi.fn();

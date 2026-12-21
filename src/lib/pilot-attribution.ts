@@ -1,3 +1,4 @@
+import { declinesMeasurement } from './measurement-preferences';
 import { SITE } from './site-config';
 
 // Public publication labels, not visitor IDs. Never interpret as proof of origin,
@@ -20,7 +21,7 @@ export function pilotLabel(code: string | null): string | undefined {
 let fallback: [string, number] | null | undefined;
 
 export function rememberPublication(): void {
-  if (typeof window === 'undefined') return;
+  if (typeof window === 'undefined' || declinesMeasurement()) return;
   const params = new URLSearchParams(window.location.search);
   if (!Array.from(params.keys()).some(k => k.startsWith('utm_'))) return;
   const values = params.getAll('utm_campaign');
@@ -34,7 +35,7 @@ export function rememberPublication(): void {
 }
 
 function currentPublication(): string | undefined {
-  if (typeof window === 'undefined') return;
+  if (typeof window === 'undefined' || declinesMeasurement()) return;
   try {
     const stored = fallback === undefined ? JSON.parse(window.sessionStorage.getItem(KEY) || 'null') : fallback;
     if (Array.isArray(stored) && typeof stored[1] === 'number' && typeof stored[0] === 'string') {

@@ -1,5 +1,5 @@
 ---
-import { listingPresentation } from '@/lib/listing-contact';
+import { listingPresentation, publicListingTags } from '@/lib/listing-contact';
 import type { PublicProperty } from '@/types/property';
 import { formatListingPrice, formatLocation } from '@/lib/format';
 import { formatPublicRef } from '@/lib/reference';
@@ -19,6 +19,7 @@ interface Props {
 }
 
 const { property: p, lang, hideCompare = false, delay = '' } = Astro.props;
+const visibleTags = publicListingTags(p.tags, lang);
 const localizedText = listingPresentation(p, lang);
 
 const statusBadge = getStatusBadge(p.status);
@@ -136,9 +137,9 @@ const [phA, phB] = palette[hash]!;
       </span>
     </div>
 
-    {p.tags.length > 0 && (
+    {visibleTags.length > 0 && (
       <div class="absolute bottom-3.5 left-3.5 flex gap-1.5 z-[2]">
-        {p.tags.slice(0, 2).map((tag) => (
+        {visibleTags.slice(0, 2).map((tag) => (
           <span class="px-2.5 py-1 rounded-full text-[10.5px] font-semibold bg-black/55 text-white backdrop-blur">
             {tag}
           </span>

@@ -8,7 +8,7 @@ export const prerender = true;
 const lang = getLang(Astro.url);
 const title = 'Cookies & stockage local — Jamm Immobilier';
 const description =
-  "Notre approche cookies : zéro pistage publicitaire, statistiques anonymes via Cloudflare, données 100% locales pour le comparateur et les favoris.";
+  "Stockage des favoris, mesure des visites et origine des demandes sur le site de Jamm Immobilier.";
 
 // FR-only canonical (cf. mentions-legales pour la raison).
 const canonical = 'https://jammimmo.com/cookies/';
@@ -31,18 +31,15 @@ const clarityEnabled = !!import.meta.env.PUBLIC_CLARITY_PROJECT_ID;
       <div class="prose prose-neutral max-w-none space-y-8 text-foreground">
         <section>
           <p class="text-muted-foreground leading-relaxed">
-            Notre approche tient en une phrase :
-            <strong>nous n'utilisons aucun cookie publicitaire ni pistage tiers</strong>.
-            Vous n'avez donc pas de bandeau de consentement à valider — uniquement
-            les éléments techniques minimaux décrits ci-dessous.
+            Cette page décrit le stockage des préférences sur votre appareil et les outils de mesure
+            utilisés pour comprendre les visites et les demandes de contact.
           </p>
         </section>
 
         <section>
           <h2 class="font-serif text-2xl mb-3">1. Cookies strictement nécessaires</h2>
           <p class="text-muted-foreground leading-relaxed">
-            Notre site n'installe <strong>aucun cookie</strong> de session ou de suivi
-            sur votre navigateur. Les cookies techniques éventuels (HTTPS, équilibrage
+            Les cookies techniques éventuels (HTTPS, équilibrage
             de charge) sont gérés par notre hébergeur Cloudflare pour assurer le bon
             acheminement des pages — ils n'identifient pas l'utilisateur.
           </p>
@@ -66,11 +63,16 @@ const clarityEnabled = !!import.meta.env.PUBLIC_CLARITY_PROJECT_ID;
             >cloudflare.com/web-analytics</a>.
           </p>
           <p class="text-muted-foreground leading-relaxed">
-            Un second outil interne, <strong>Umami</strong> (auto-hébergé,
-            open-source), peut être utilisé pour mesurer les interactions
-            techniques agrégées (boutons cliqués, parcours de pages). Umami
-            <strong>n'utilise aucun cookie</strong> et ne stocke aucune donnée
-            personnelle identifiable.
+            Notre outil interne regroupe les visites à l’aide d’un identifiant temporaire dans
+            l’onglet du navigateur. Il mesure notamment les pages vues et les clics. Selon la
+            configuration, le parcours peut être enregistré après une demande. Les champs saisis
+            sont masqués et les conversations du chat sont exclues de cet enregistrement interne.
+          </p>
+          <p class="text-muted-foreground leading-relaxed">
+            Si vous arrivez par une publication de l’agence, son code public peut être ajouté
+            à votre demande ou au texte proposé dans WhatsApp. Ce code indique la publication,
+            le réseau et la langue. Il reste utilisable pendant 30 minutes dans l’onglet.
+            Vous pouvez le retirer du message WhatsApp avant de l’envoyer.
           </p>
         </section>
 
@@ -141,14 +143,12 @@ const clarityEnabled = !!import.meta.env.PUBLIC_CLARITY_PROJECT_ID;
         <section>
           <h2 class="font-serif text-2xl mb-3">5. Comment refuser ?</h2>
           <p class="text-muted-foreground leading-relaxed">
-            Étant donné l'absence de cookies de pistage, aucune action de refus n'est
-            requise. Si vous souhaitez tout de même bloquer le stockage local ou la
-            mesure d'audience anonyme, vous pouvez :
+            Vous pouvez limiter le stockage local et la mesure des visites dans votre navigateur.
           </p>
           <ul class="text-muted-foreground leading-relaxed list-disc pl-6 space-y-1.5">
             <li>activer le <strong>mode navigation privée</strong> de votre navigateur ;</li>
             <li>activer le signal <strong>Do Not Track</strong> ou <strong>Global Privacy Control</strong>,
-            que nous respectons ;</li>
+            pour désactiver la mesure interne, le suivi de publication et Clarity sur les pages suivantes ;</li>
             <li>installer une extension de blocage des scripts tiers.</li>
           </ul>
         </section>

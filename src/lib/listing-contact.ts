@@ -5,6 +5,20 @@ import { metaDescription } from './format';
 import { transactionLabel } from './status';
 import type { PublicProperty, TransactionType } from '@/types/property';
 
+// Workflow labels such as “À publier” and claims without a public scope
+// such as “Vérifié” must not be presented as an independent appraisal.
+const works: Record<Lang, string> = {
+  fr: 'Travaux à prévoir', en: 'Needs work', wo: 'Dafa soxla defaraat',
+  es: 'Necesita reformas', it: 'Da ristrutturare', ar: 'يحتاج إلى ترميم',
+};
+export function publicListingTags(tags: string[], lang: Lang): string[] {
+  return tags.flatMap(tag => {
+    if (tag === '⭐ Premium') return [tag];
+    if (tag === '🧱 Travaux à Prévoir') return ['🧱 ' + works[lang]];
+    return [];
+  });
+}
+
 export function listingIntent(transaction: TransactionType) {
   return transaction === 'Location' ? 'rent' : transaction === 'Vente' ? 'sale' : 'both';
 }

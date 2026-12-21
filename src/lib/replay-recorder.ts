@@ -1,3 +1,4 @@
+import { declinesMeasurement } from './measurement-preferences';
 /**
  * Session replay recorder (Phase C).
  *
@@ -68,6 +69,7 @@ function shouldRecord(): boolean {
 
 /** Force-enable recording for the rest of the session (called on conversion). */
 export function forceReplay(): void {
+  if (declinesMeasurement() || !endpoint() || sampleRate() === 0) return;
   try {
     window.sessionStorage.setItem(REPLAY_DECISION_KEY, 'on');
   } catch {
@@ -126,7 +128,7 @@ async function flush(): Promise<void> {
 
 async function startRecording(): Promise<void> {
   if (started) return;
-  if (!endpoint()) return; // nowhere to send
+  if (!endpoint() || declinesMeasurement() || sampleRate() === 0) return;
   // CompressionStream is required; bail on ancient browsers.
   if (typeof CompressionStream === 'undefined') return;
   started = true;
@@ -172,7 +174,7 @@ async function startRecording(): Promise<void> {
 /** Entry point — call once on idle. Records only if sampled in. */
 export function initReplayRecorder(): void {
   if (typeof window === 'undefined') return;
-  if (!shouldRecord()) return;
+  if (declinesMeasurement() || sampleRate() === 0 || !shouldRecord()) return;
   void startRecording();
 }
 
