@@ -15,7 +15,7 @@ import { formatPublicRef } from '@/lib/reference';
 import { getStatusBadge, getTransactionBadge, statusLabel, transactionLabel, typeLabel } from '@/lib/status';
 import { approximateLocation } from '@/lib/dakar-geo';
 import { SITE, TEL_URI, MAILTO_URI } from '@/lib/site-config';
-import { resolveListingText } from '@/lib/listing-localization';
+import { contactWhatsApp, listingIntent, listingPresentation } from '@/lib/listing-contact';
 import {
   Bed, Maximize2, MapPin, Tag, FileText, Download,
   Phone, MessageCircle, Mail, Bath, Building2, Sparkles, ShieldCheck, Languages, Check, Camera,
@@ -32,7 +32,11 @@ const status = getStatusBadge(p.status);
 const transaction = getTransactionBadge(p.transaction_type);
 const isRental = p.transaction_type !== 'Vente';
 const isMixed = p.transaction_type === 'Vente & Location';
-const mixedPriceUnknown = isMixed && p.price <= 0;
+const priceUnknown = !Number.isFinite(p.price) || p.price <= 0;
+const intent = listingIntent(p.transaction_type);
+const waLink = contactWhatsApp(lang, p.reference);
+const adviceKey = 'property.advice.' + intent;
+const advicePoints = [1, 2, 3].map(number => t(adviceKey + '.' + number, lang));
 
 const facts: Array<{ icon: 'bed' | 'surface' | 'type' | 'bath' | 'floor' | 'sparkles'; label: string; value: string }> = [];
 if (p.bedrooms > 0) facts.push({ icon: 'bed', label: t('property.facts.bedrooms', lang), value: String(p.bedrooms) });
@@ -54,27 +58,25 @@ if (p.flux_passage && (p.type === 'Magasin' || p.type === 'Bureau' || p.type ===
 // Attributs SECONDAIRES uniquement : chambres/toilettes/salles_de_bain/etage/niveaux
 // sont DÉJÀ dans la rangée `facts` ci-dessus → on ne les ré-émet jamais ici (sinon
 // doublon « Chambres = 1 »). Cf. panel UX : une donnée = un seul endroit.
-const ATTR_LABELS: Record<string, string> = {
-  salons: 'Salons', cuisine: 'Cuisine', parking: 'Parking', jardin: 'Jardin', piscine: 'Piscine',
-  terrasse: 'Terrasse', balcon: 'Balcon', ascenseur: 'Ascenseur', climatisation: 'Climatisation',
-};
+const ATTR_LABELS = new Map(['salons', 'cuisine', 'parking', 'jardin', 'piscine', 'terrasse', 'balcon', 'ascenseur', 'climatisation']
+  .map(key => [key, t('property.amenity.' + key, lang)]));
 const FACTS_KEYS = new Set(['chambres', 'bedrooms', 'toilettes', 'salles_de_bain', 'etage', 'niveaux']);
 const attrRaw = Object.entries(p.attributes || {})
-  .filter(([k, v]) => k in ATTR_LABELS && !FACTS_KEYS.has(k) && v !== false && v !== null && v !== '' && v !== 0);
+  .filter(([k, v]) => ATTR_LABELS.has(k) && !FACTS_KEYS.has(k) && v !== false && v !== null && v !== '' && v !== 0);
 // Booléens → chips d'équipement (libellé seul, plus de « ✓ » comme valeur).
 // Nombres/strings → cartes « Libellé : valeur » (valeur déjà formatée, on trim).
-const amenityChips = attrRaw.filter(([, v]) => v === true).map(([k]) => ATTR_LABELS[k]!);
+const amenityChips = attrRaw.filter(([, v]) => v === true).map(([k]) => ATTR_LABELS.get(k)!);
 const countCards = attrRaw
   .filter(([, v]) => v !== true)
-  .map(([k, v]) => ({ label: ATTR_LABELS[k]!, value: String(v).trim() }));
+  .map(([k, v]) => ({ label: ATTR_LABELS.get(k)!, value: String(v).trim() }));
 const hasCharacteristics = amenityChips.length > 0 || countCards.length > 0;
 const hasEnviron = p.nearby_commerce.length > 0;
 
 const documentEntries = Object.entries(p.documents || {})
   .filter(([, url]) => typeof url === 'string' && url.length > 0);
 
-const priceLabel = mixedPriceUnknown ? t('property.price.onRequest', lang) : formatRentalPrice(p.price, p.transaction_type);
-const priceCaption = mixedPriceUnknown ? transactionLabel(p.transaction_type, lang) : isRental
+const priceLabel = priceUnknown ? t('property.price.onRequest', lang) : formatRentalPrice(p.price, p.transaction_type, lang);
+const priceCaption = priceUnknown ? transactionLabel(p.transaction_type, lang) : isRental
   ? t('property.detail.rentalPrice', lang)
   : t('property.detail.salePrice', lang);
 const mobilePriceCaption = isMixed ? priceCaption : t(isRental ? 'property.priceShort.rent' : 'property.priceShort.sale', lang);
@@ -104,7 +106,7 @@ const hasMap = !!(p.geo || approximateLocation(p.quartier, p.city));
 
 // Current-source overlays are attached once by the build reader. No provider
 // call occurs on a page view or when toggling the French original.
-const localizedText = resolveListingText(p, lang);
+const localizedText = listingPresentation(p, lang);
 const showTranslate = localizedText.translated;
 const titleTr = showTranslate ? localizedText.title : null;
 const msgTr = showTranslate ? localizedText.commercial_message : null;
@@ -152,7 +154,7 @@ const trLabels = {
               title={t('property.detail.copyRef', lang)}
               aria-label={t('property.detail.copyRef', lang)}
             >
-              <span data-copy-ref-label class="bidi-ltr">{formatPublicRef(p.reference)}</span>
+              <span data-copy-ref-label class="bidi-ltr break-all select-text">{formatPublicRef(p.reference)}</span>
               <svg data-copy-ref-icon width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <rect x="9" y="9" width="13" height="13" rx="2" ry="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
               </svg>
@@ -162,10 +164,10 @@ const trLabels = {
 
         <h1
           class="font-serif font-light text-[clamp(28px,4vw,52px)] leading-tight tracking-tight [text-wrap:balance]"
-          lang={textLang} dir={textDir}
+          lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'}
           {...(titleTr ? { 'data-tr-field': 'title', 'data-tr-orig': p.title } : {})}
         >
-          {titleTr ?? p.title}
+          {localizedText.title}
         </h1>
 
         <p class="mt-2 inline-flex items-center gap-2 text-muted-foreground">
@@ -180,10 +182,10 @@ const trLabels = {
           </a>
         </div>
 
-        {/* Reassurance band (option 2) — slim verified-by-Jamm trust line. */}
+        {/* Guidance, never a claim of completed due diligence. */}
         <a href="#trust-jamm" class="mt-4 inline-flex items-center gap-2 text-[13px] font-medium text-emerald hover:text-emerald/80 transition">
           <ShieldCheck className="w-4 h-4" />
-          {t('safety.trust.band', lang)}
+          {t(adviceKey + '.title', lang)}
         </a>
       </div>
     </div>
@@ -304,7 +306,7 @@ const trLabels = {
                 {priceCaption}
               </div>
               <div class="flex flex-wrap items-baseline gap-3 mt-2">
-                <div class:list={['font-serif font-light text-[clamp(24px,2.6vw,36px)] leading-none tracking-tight', !mixedPriceUnknown && 'bidi-ltr']}>
+                <div class:list={['font-serif font-light text-[clamp(24px,2.6vw,36px)] leading-none tracking-tight', !priceUnknown && 'bidi-ltr']}>
                   {priceLabel}
                 </div>
                 {p.negotiable && (
@@ -314,7 +316,7 @@ const trLabels = {
                 )}
               </div>
               <p class="mt-2.5 text-[12.5px] text-primary-foreground/70">
-                {t('property.detail.priceTerms', lang)}
+                {t(adviceKey + '.terms', lang)}
               </p>
             </div>
 
@@ -364,7 +366,7 @@ const trLabels = {
                   <Phone className="w-4 h-4" /> {t('property.detail.call', lang)}
                 </a>
                 <a
-                  href={SITE.whatsappUrl}
+                  href={waLink}
                   target="_blank"
                   rel="noopener noreferrer"
                   data-track="whatsapp.tapped"
@@ -389,15 +391,15 @@ const trLabels = {
           <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
             <span class="inline-flex items-center gap-2 text-emerald">
               <ShieldCheck className="w-4 h-4" />
-              <span class="text-[11px] uppercase tracking-[0.14em] font-semibold">{t('safety.trust.eyebrow', lang)}</span>
+              <span class="text-[11px] uppercase tracking-[0.14em] font-semibold">{transactionLabel(p.transaction_type, lang)}</span>
             </span>
-            <p class="font-serif text-lg leading-snug text-foreground">{t('safety.trust.title', lang)}</p>
+            <p class="font-serif text-lg leading-snug text-foreground">{t(adviceKey + '.title', lang)}</p>
           </div>
           <ul class="mt-4 grid gap-x-6 gap-y-3 sm:grid-cols-3 text-sm text-foreground/80">
-            {[t('safety.trust.point.deed', lang), t('safety.trust.point.seller', lang), t('safety.trust.point.nodouble', lang)].map((point) => (
+            {advicePoints.map((point, index) => (
               <li class="flex items-start gap-2">
                 <span class="mt-0.5 shrink-0 w-5 h-5 rounded-full bg-emerald/15 text-emerald grid place-items-center">
-                  <Check className="w-3.5 h-3.5" />
+                  {index + 1}
                 </span>
                 <span class="leading-snug">{point}</span>
               </li>
@@ -405,12 +407,12 @@ const trLabels = {
           </ul>
           <div class="mt-4 pt-3 border-t border-emerald/15">
             <a
-              href={localizedPath('/securite-fonciere', lang)}
-              data-track="safety.fromDetail"
+              href={intent === 'sale' ? localizedPath('/securite-fonciere', lang) : '#contact-bien'}
+              data-track={intent === 'sale' ? 'safety.fromDetail' : undefined}
               class="inline-flex items-center gap-1.5 text-[13px] font-semibold text-emerald hover:text-emerald/80 transition"
             >
               <ShieldCheck className="w-4 h-4 shrink-0" />
-              <span>{t('safety.detail.cta', lang)}</span>
+              <span>{t(intent === 'sale' ? 'safety.detail.cta' : 'property.detail.ask', lang)}</span>
               <span aria-hidden class="rtl-flip inline-block">→</span>
             </a>
           </div>
@@ -482,6 +484,9 @@ const trLabels = {
         <!-- description text LEFT, MAP RIGHT (only when resolvable; else full width) -->
         <div class:list={['mt-7 grid gap-5 lg:gap-6 items-stretch', hasMap ? 'lg:grid-cols-[minmax(0,1fr)_minmax(0,360px)]' : '']}>
           <div>
+            {localizedText.fallback && p.title && (
+              <p class="mb-3 font-semibold" lang="fr" dir="ltr">{p.title}</p>
+            )}
             {p.commercial_message && (
               <p class="font-serif italic text-[clamp(17px,1.3vw,21px)] text-foreground/85 leading-relaxed max-w-[58ch] mb-5">
                 « <span lang={textLang} dir={textDir} {...(msgTr ? { 'data-tr-field': 'commercial_message', 'data-tr-orig': p.commercial_message } : {})}>{msgTr ?? p.commercial_message}</span> »
@@ -618,7 +623,7 @@ const trLabels = {
       <div class="max-w-3xl mx-auto rounded-2xl bg-card border border-clay px-6 sm:px-10 py-8 sm:py-10 shadow-sm">
         <h2 class="font-serif text-2xl sm:text-3xl text-center mb-2">{t('property.detail.contact', lang)}</h2>
         <p class="text-muted-foreground text-center mb-7">{t('property.detail.contactSub', lang)}</p>
-        <ContactForm client:visible lang={lang} propertyId={p.id} propertyReference={p.reference} propertyTitle={localizedText.title} compact />
+        <ContactForm client:visible lang={lang} propertyReference={p.reference} compact />
       </div>
     </div>
   </section>
@@ -656,14 +661,14 @@ const trLabels = {
     <div class="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold leading-none">
       {mobilePriceCaption}
     </div>
-    <div data-cta-price class:list={['font-serif text-[18px] font-normal leading-tight tracking-tight break-words', !mixedPriceUnknown && 'bidi-ltr']}>
+    <div data-cta-price class:list={['font-serif text-[18px] font-normal leading-tight tracking-tight break-words', !priceUnknown && 'bidi-ltr']}>
       {priceLabel}
     </div>
   </div>
   <a href={TEL_URI} data-track="phone.tapped" data-track-prop-source="sticky" aria-label={t('property.detail.call', lang)} class="w-11 h-11 shrink-0 grid place-items-center rounded-full bg-card border border-clay text-primary">
     <Phone className="w-4 h-4" />
   </a>
-  <a href={SITE.whatsappUrl} target="_blank" rel="noopener noreferrer" data-track="whatsapp.tapped" data-track-prop-source="sticky" aria-label="WhatsApp" class="w-11 h-11 shrink-0 grid place-items-center rounded-full bg-emerald/15 text-emerald border border-emerald/30">
+  <a href={waLink} target="_blank" rel="noopener noreferrer" data-track="whatsapp.tapped" data-track-prop-source="sticky" aria-label="WhatsApp" class="w-11 h-11 shrink-0 grid place-items-center rounded-full bg-emerald/15 text-emerald border border-emerald/30">
     <MessageCircle className="w-4 h-4" />
   </a>
   <a href="#contact-bien" class="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-secondary text-secondary-foreground font-semibold text-sm shadow-md whitespace-nowrap">
@@ -674,7 +679,7 @@ const trLabels = {
 <!-- LIGHTBOX VIDÉO 9:16 — clic sur une vignette [data-video-open] → player vertical
      autoplay, fermeture Échap / clic-fond. `[hidden]` forcé en display:none dans <style>
      (sinon le `grid` permanent l'emporte — bug [hidden] connu du projet). -->
-<div id="video-lightbox" hidden class="fixed inset-0 z-[100] bg-black/[0.97] backdrop-blur-sm grid place-items-center p-4">
+<div id="video-lightbox" data-video-label={videoLabel} hidden class="fixed inset-0 z-[100] bg-black/[0.97] backdrop-blur-sm grid place-items-center p-4">
   <button type="button" data-video-close aria-label={t('common.close', lang)} class="absolute top-4 end-4 w-11 h-11 grid place-items-center rounded-full bg-white/10 text-white hover:bg-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-white">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
   </button>
@@ -691,7 +696,7 @@ const trLabels = {
       if (!id) return;
       const f = document.createElement('iframe');
       f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?rel=0&modestbranding=1&autoplay=1&playsinline=1';
-      f.title = 'Vidéo';
+      f.title = lb!.dataset.videoLabel || 'Video';
       f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
       f.allowFullscreen = true;
       f.referrerPolicy = 'strict-origin-when-cross-origin';
@@ -782,10 +787,16 @@ const trLabels = {
         label.textContent = '✓ ' + (copyBtn.getAttribute('data-copied') || 'Copié');
         setTimeout(function () { label.textContent = prev; }, 1600);
       };
+      function showReference() {
+        if (!label) return;
+        label.textContent = ref;
+        const selection = window.getSelection();
+        if (selection) selection.selectAllChildren(label);
+      }
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(ref).then(done).catch(done);
+        navigator.clipboard.writeText(ref).then(done).catch(showReference);
       } else {
-        done();
+        showReference();
       }
     });
   }

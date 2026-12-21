@@ -1,5 +1,8 @@
 ---
-const items = ['Vente', 'Location', 'Gestion locative', 'Accompagnement projet', 'Estimation', 'Investissement', 'Diaspora'];
+import { t, type Lang } from '@/lib/i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const items = ['service.sale.title', 'service.rent.title', 'service.manage.title', 'service.project.title', 'nav.estimate', 'nav.rentabilite', 'why.2.title'].map((key) => t(key, lang));
 const doubled = [...items, ...items];
 ---
 

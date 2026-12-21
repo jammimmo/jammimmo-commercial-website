@@ -1,3 +1,4 @@
+import { withPublication } from '@/lib/pilot-attribution';
 import { resolveListingText } from '@/lib/listing-localization';
 /**
  * « Match-o-mètre » — quiz acheteur/locataire (60 s) qui affiche 3 biens RÉELS
@@ -220,7 +221,7 @@ export default function MatchTool({ lang, properties, hrefByRef }: Props) {
       const res = await fetch('/api/leads', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ full_name: fullName, phone: phone.trim(), message: recap }),
+        body: JSON.stringify({ full_name: fullName, phone: phone.trim(), message: withPublication(recap) }),
       });
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));

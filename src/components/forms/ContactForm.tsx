@@ -1,43 +1,42 @@
+import { withPublication } from '@/lib/pilot-attribution';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Loader2, ArrowRight, Check } from 'lucide-react';
 import { t, type Lang } from '@/lib/i18n';
+import { isValidLeadPhone } from '@/lib/lead-validation';
 import { track } from '@/lib/analytics';
 import { QualificationEntry } from './PublicQualificationForm';
 
 interface Props {
   lang: Lang;
+  /** @deprecated Kept for old callers. Never transmit this internal ID. */
   propertyId?: string;
-  /** Public catalogue reference, distinct from the legacy propertyId. */
   propertyReference?: string;
-  propertyTitle?: string;
   compact?: boolean;
 }
 
-const phoneSn = /^(\+?221|00221)?\s*7[05678]\s*\d{3}\s*\d{2}\s*\d{2}\s*\d{0,2}$/;
-const phoneLoose = /^\+?[\d\s().-]{7,20}$/;
+function contactMessage({ subject, message }: {subject?: string; message?: string}): string {
+  return [subject ? '[' + subject + ']' : '', message || ''].filter(Boolean).join('\n\n');
+}
 
 const makeSchema = (lang: Lang) =>
   z.object({
-    first_name: z.string().min(1, t('form.validation.fullName', lang)).max(100),
-    last_name: z.string().min(1, t('form.validation.fullName', lang)).max(100),
-    phone: z
-      .string()
-      .min(4, t('form.validation.phone', lang))
-      .max(32)
-      .refine((v) => phoneSn.test(v) || phoneLoose.test(v), t('form.validation.phone', lang)),
-    email: z.string().email(t('form.validation.email', lang)).optional().or(z.literal('')),
+    first_name: z.string().trim().min(1, t('form.validation.fullName', lang)).max(99, t('form.validation.fullName', lang)),
+    last_name: z.string().trim().min(1, t('form.validation.fullName', lang)).max(99, t('form.validation.fullName', lang)),
+    phone: z.string().trim().refine(isValidLeadPhone, t('form.validation.phone', lang)),
+    email: z.string().trim().max(200, t('form.validation.email', lang)).email(t('form.validation.email', lang)).optional().or(z.literal('')),
     subject: z.string().max(200).optional(),
     message: z.string().max(2000, t('form.validation.message', lang)).optional(),
+  }).refine(values => contactMessage(values).length <= 2000, {
+    message: t('form.validation.message', lang), path: ['message'],
   });
 
 type FormValues = z.infer<ReturnType<typeof makeSchema>>;
 
-function LegacyContactForm({ lang, propertyId, propertyTitle, compact = false, inactive }: Props & { inactive: boolean }) {
+function LegacyContactForm({ lang, propertyReference, compact = false, inactive }: Props & { inactive: boolean }) {
   const [submitState, setSubmitState] = useState<'idle' | 'sending' | 'ok' | 'error'>('idle');
-  const [errorMsg, setErrorMsg] = useState('');
   const {
     register,
     handleSubmit,
@@ -47,7 +46,6 @@ function LegacyContactForm({ lang, propertyId, propertyTitle, compact = false, i
   async function onSubmit(values: FormValues) {
     if (inactive) return;
     setSubmitState('sending');
-    setErrorMsg('');
     try {
       const fullName = `${values.first_name} ${values.last_name}`.trim();
       const res = await fetch('/api/leads', {
@@ -57,32 +55,24 @@ function LegacyContactForm({ lang, propertyId, propertyTitle, compact = false, i
           full_name: fullName,
           phone: values.phone.trim(),
           email: values.email || undefined,
-          message: [
-            values.subject ? `[${values.subject}]` : '',
-            propertyTitle ? `À propos de : ${propertyTitle}` : '',
-            values.message || '',
-          ].filter(Boolean).join('\n\n'),
-          property_id: propertyId,
+          message: withPublication(contactMessage(values)),
+          property_reference: propertyReference,
         }),
       });
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({}));
-        throw new Error(err.error || `HTTP ${res.status}`);
-      }
+      if (res.status !== 201 || (await res.json()).ok !== true) throw new Error('Lead not acknowledged');
       setSubmitState('ok');
       track({
         name: 'lead.form.submitted',
         props: {
-          subject: values.subject || undefined,
+          subject: propertyReference ? 'property' : 'contact',
           hasMessage: !!values.message,
-          fromProperty: !!propertyId,
+          fromProperty: !!propertyReference,
         },
       });
       // Force-record this session's replay (every conversion is worth watching).
       void import('@/lib/replay-recorder').then((m) => m.forceReplay()).catch(() => {});
-    } catch (e: any) {
+    } catch {
       setSubmitState('error');
-      setErrorMsg(e?.message ?? 'Unknown error');
     }
   }
 
@@ -102,6 +92,7 @@ function LegacyContactForm({ lang, propertyId, propertyTitle, compact = false, i
   return (
     <form
       onSubmit={handleSubmit(onSubmit)}
+      data-clarity-mask="true"
       noValidate
       className={
         'bg-background text-foreground rounded-3xl shadow-xl ' +
@@ -119,7 +110,7 @@ function LegacyContactForm({ lang, propertyId, propertyTitle, compact = false, i
           <input
             id="first_name"
             {...register('first_name')}
-            autoComplete="given-name"
+            autoComplete="given-name" required
             placeholder="Aïcha"
             aria-invalid={!!errors.first_name}
             aria-describedby={errors.first_name ? 'first_name-err' : undefined}
@@ -138,7 +129,7 @@ function LegacyContactForm({ lang, propertyId, propertyTitle, compact = false, i
           <input
             id="last_name"
             {...register('last_name')}
-            autoComplete="family-name"
+            autoComplete="family-name" required
             placeholder="Diop"
             aria-invalid={!!errors.last_name}
             aria-describedby={errors.last_name ? 'last_name-err' : undefined}
@@ -159,7 +150,7 @@ function LegacyContactForm({ lang, propertyId, propertyTitle, compact = false, i
             type="tel"
             {...register('phone')}
             autoComplete="tel"
-            placeholder="+221 77 ..."
+            placeholder="+221 …"
             aria-invalid={!!errors.phone}
             aria-describedby={errors.phone ? 'phone-err' : undefined}
             required
@@ -180,7 +171,7 @@ function LegacyContactForm({ lang, propertyId, propertyTitle, compact = false, i
             type="email"
             {...register('email')}
             autoComplete="email"
-            placeholder="vous@email.com"
+            placeholder="name@example.com"
             aria-invalid={!!errors.email}
             aria-describedby={errors.email ? 'email-err' : undefined}
             className="w-full h-11 px-3.5 rounded-xl border border-input bg-card text-sm focus:outline-none focus:ring-2 focus:ring-ring aria-[invalid=true]:border-terra"
@@ -192,7 +183,7 @@ function LegacyContactForm({ lang, propertyId, propertyTitle, compact = false, i
           )}
         </div>
 
-        {!propertyId && (
+        {!propertyReference && (
           <div className="sm:col-span-2">
             <label htmlFor="subject" className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
               {t('form.subject', lang)}
@@ -236,7 +227,6 @@ function LegacyContactForm({ lang, propertyId, propertyTitle, compact = false, i
       {submitState === 'error' && (
         <p role="alert" aria-live="assertive" className="mt-3 text-terra text-sm">
           {t('form.error', lang)}
-          {errorMsg && <span className="block opacity-60 text-xs mt-0.5">{errorMsg}</span>}
         </p>
       )}
 

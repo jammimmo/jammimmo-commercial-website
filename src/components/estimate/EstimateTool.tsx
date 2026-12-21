@@ -29,6 +29,7 @@
  * `role="alert"` terra, panneau succès emerald `aria-live`, bouton pill
  * `bg-secondary`). Mobile-first.
  */
+import { withPublication } from '@/lib/pilot-attribution';
 import { useMemo, useState } from 'react';
 import {
   Loader2,
@@ -311,7 +312,7 @@ export default function EstimateTool({ lang, properties = [], hrefByRef = {} }: 
         body: JSON.stringify({
           full_name: fullName,
           phone: phone.trim(),
-          message: recap,
+          message: withPublication(recap),
           // No email, no property_id — single-field capture by design.
         }),
       });

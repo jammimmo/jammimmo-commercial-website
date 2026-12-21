@@ -123,3 +123,10 @@ body:has([data-qualification-open='true']) .jamm-chat-launcher { visibility: hid
 }
 @media (max-width: 360px) { .jamm-chat-launcher { padding-inline: 14px; } .jamm-chat-tools { padding-inline: 5px; gap: 0; } .jamm-chat-tools :is(button,a) { font-size: 0.625rem; padding-inline: 5px; } }
 @media (prefers-reduced-motion: reduce) { .jamm-chat-root *, .jamm-chat-root *::before, .jamm-chat-root *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+
+.jamm-chat-channels { display: grid; gap: 12px; }
+.jamm-chat-channels .jamm-chat-primary { color: white; }
+.jamm-chat-channels :is(a,button) { text-align: center; font-size: .9375rem; font-weight: 650; }
+@media (min-width: 641px) and (min-height: 501px) {
+  .jamm-chat-dialog:has(.jamm-chat-channels) { height: min(360px, calc(100dvh - 112px)); }
+}

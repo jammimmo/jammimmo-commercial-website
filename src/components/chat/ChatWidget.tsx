@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState, type FormEvent, type CSSProperties } from 'react';
 import { ArrowDown, ArrowLeft, ArrowUp, Check, FileText, LoaderCircle, MessageCircle, Paperclip, ShieldCheck, X } from 'lucide-react';
+import { t, getDir, localizedPath, type Lang } from '@/lib/i18n';
+import { contactWhatsApp } from '@/lib/listing-contact';
 import { SITE } from '@/lib/site-config';
 import { ChatClient, ChatError, DEFAULT_POLICY, attachmentLabel, formatFileLimit, formatFileSize, safeSourceUrl, validateFiles, type Attachment, type ChatMessage, type Conversation, type HandoffRequest, type MessageRequest, type Receipt, type SessionResponse } from './chat-client';
 import './chat.css';
 
-interface Props { reserveBottom?: boolean; client?: ChatClient; }
+interface Props { lang?: Lang; reserveBottom?: boolean; client?: ChatClient; }
 type Pending = { kind: 'message'; body: MessageRequest } | { kind: 'handoff'; body: HandoffRequest };
 const STATUS: Record<Conversation['status'], string> = { bot: 'Assistant automatisé', waiting: 'Demande enregistrée · en attente de l’équipe', assigned: 'Un conseiller a pris en charge l’échange', waiting_visitor: 'Un conseiller vous a répondu', closed: 'Échange terminé' };
 
@@ -17,7 +19,7 @@ function receiptText(receipt: Receipt) {
 }
 
 /** One first-party, private conversation. All model text is rendered as text. */
-export default function ChatWidget({ reserveBottom = false, client: suppliedClient }: Props) {
+export default function ChatWidget({ lang = 'fr', reserveBottom = false, client: suppliedClient }: Props) {
   const api = useRef(suppliedClient ?? new ChatClient());
   const dialog = useRef<HTMLDialogElement>(null);
   const launcher = useRef<HTMLButtonElement>(null);
@@ -35,6 +37,10 @@ export default function ChatWidget({ reserveBottom = false, client: suppliedClie
   const revealAfterRender = useRef(false);
   const uploadRetry = useRef<Array<{ file: File; requestId: string }>>([]);
   const [open, setOpen] = useState(false);
+  // The chat service and consent flow are French-only. Offer localized ways to
+  // contact the agency first, before creating a session or transferring context.
+  const [frenchChosen, setFrenchChosen] = useState(false);
+  const chooseChannel = lang !== 'fr' && !frenchChosen;
   const [session, setSession] = useState<SessionResponse | null>(null);
   const [conversation, setConversation] = useState<Conversation | null>(null);
   const [attachments, setAttachments] = useState<Attachment[]>([]);
@@ -156,10 +162,10 @@ export default function ChatWidget({ reserveBottom = false, client: suppliedClie
   }, [open]);
 
   useEffect(() => {
-    if (open && !session && !loading) void bootstrap();
+    if (open && !chooseChannel && !session && !loading) void bootstrap();
     // Bootstrap only on an explicit open, not on an error-render/retry loop.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
+  }, [open, chooseChannel]);
 
   useEffect(() => {
     if (handoffOpen) dialog.current?.querySelector('.jamm-chat-handoff')?.scrollIntoView({ block: 'start' });
@@ -269,13 +275,30 @@ export default function ChatWidget({ reserveBottom = false, client: suppliedClie
     finally { setBusy(false); }
   }
 
+  const whatsappHref = contactWhatsApp(lang, context?.propertyReference);
+  const contactHref = context?.propertyReference ? '#contact-bien' : localizedPath('/contact', lang) + '#ecrire-agence';
   const origin = typeof location === 'undefined' ? 'https://jammimmo.com' : location.origin;
   return <div className="jamm-chat-root rr-block" data-chat-private data-clarity-mask="true">
-    <button ref={launcher} className="jamm-chat-launcher" style={{ '--chat-bottom': `${launcherBottom}px`, visibility: !launcherMeasured || launcherContactOverlap ? 'hidden' : undefined } as CSSProperties} onClick={event => { const active = document.activeElement; returnFocus.current = active instanceof HTMLElement && active.hasAttribute('data-qualification-help') ? active : event.currentTarget; setOpen(true); }} aria-expanded={open} aria-controls="jamm-chat-dialog" aria-label="Ouvrir l’assistant Jamm Immo">
-      <MessageCircle size={22} aria-hidden="true" /><span>Une question&nbsp;?</span>
+    <button ref={launcher} className="jamm-chat-launcher" style={{ '--chat-bottom': `${launcherBottom}px`, visibility: !launcherMeasured || launcherContactOverlap ? 'hidden' : undefined } as CSSProperties} onClick={event => { const active = document.activeElement; returnFocus.current = active instanceof HTMLElement && active.hasAttribute('data-qualification-help') ? active : event.currentTarget; setOpen(true); }} aria-expanded={open} aria-controls="jamm-chat-dialog" aria-label={t('chat.launcherAria', lang)}>
+      <MessageCircle size={22} aria-hidden="true" /><span>{t('chat.launcher', lang)}</span>
     </button>
     <dialog ref={dialog} id="jamm-chat-dialog" className="jamm-chat-dialog" aria-labelledby="jamm-chat-title" onCancel={event => { event.preventDefault(); close(); }} onKeyDown={event => { if (event.key === 'Escape') { event.preventDefault(); close(); } }}>
-      <section className="jamm-chat-shell" lang="fr" dir="ltr">
+      {chooseChannel ? <section className="jamm-chat-shell" lang={lang} dir={getDir(lang)}>
+        <header className="jamm-chat-header">
+          <div className="jamm-chat-heading"><h2 id="jamm-chat-title" tabIndex={-1} ref={heading}>{t('chat.contact', lang)}</h2></div>
+          <button type="button" className="jamm-chat-icon" aria-label={t('common.close', lang)} onClick={close}><X size={22} aria-hidden="true" /></button>
+        </header>
+        <div className="jamm-chat-transcript">
+          <div className="jamm-chat-welcome"><p>{t('chat.frenchNotice', lang)}</p></div>
+          <div className="jamm-chat-channels">
+            <a className="jamm-chat-primary" href={whatsappHref} target="_blank" rel="noopener noreferrer">WhatsApp ↗</a>
+            <a className="jamm-chat-secondary" href={contactHref} onClick={close}>{t('form.title', lang)}</a>
+            <button type="button" className="jamm-chat-secondary" onClick={() => {
+              setFrenchChosen(true); requestAnimationFrame(() => heading.current?.focus({ preventScroll: true }));
+            }}>{t('chat.continueFrench', lang)}</button>
+          </div>
+        </div>
+      </section> : <section className="jamm-chat-shell" lang="fr" dir="ltr">
         <header className="jamm-chat-header">
           <div className="jamm-chat-mark" aria-hidden="true"><MessageCircle size={22} /></div>
           <div className="jamm-chat-heading"><h2 id="jamm-chat-title" tabIndex={-1} ref={heading}>À votre écoute</h2><p>{conversation ? STATUS[conversation.status] : 'Assistant automatisé · Jamm Immo'}</p></div>
@@ -283,20 +306,20 @@ export default function ChatWidget({ reserveBottom = false, client: suppliedClie
         </header>
         <nav className="jamm-chat-tools" aria-label="Aide et confidentialité">
           <button onClick={openHandoff} disabled={!!human || !session || busy}>Parler à un conseiller</button>
-          <a href={SITE.whatsappUrl} target="_blank" rel="noopener noreferrer">WhatsApp <span aria-hidden="true">↗</span></a>
+          <a href={whatsappHref} target="_blank" rel="noopener noreferrer">WhatsApp <span aria-hidden="true">↗</span></a>
           <button onClick={() => { setConfirmClear(true); setHandoffOpen(false); }} disabled={!session || busy}>Effacer</button>
         </nav>
         <div className="jamm-chat-transcript" ref={transcript} tabIndex={0} onScroll={trackTranscriptPosition} role="log" aria-label="Messages de la conversation" aria-live="polite" aria-relevant="additions text">
           {context && <div className="jamm-chat-context"><span>À propos de <strong>{context.title || context.propertyReference}</strong></span><button className="jamm-chat-icon" aria-label="Retirer le contexte de ce bien" onClick={() => setContext(null)}><X size={16} aria-hidden="true" /></button></div>}
           <div className="jamm-chat-welcome"><span className="jamm-chat-eyebrow">BIENVENUE CHEZ JAMM IMMO</span><h3>La bonne info.<br /><em>Au bon endroit.</em></h3><p>{policy.welcome}</p></div>
           {loading && <p className="jamm-chat-state" role="status"><LoaderCircle className="jamm-chat-spin" size={16} aria-hidden="true" /> Ouverture de votre échange…</p>}
-          {!policy.enabled && session && <div className="jamm-chat-notice">L’assistant est momentanément fermé. Notre équipe reste joignable sur <a href={SITE.whatsappUrl} target="_blank" rel="noopener noreferrer">WhatsApp</a> ou via <a href="/contact">la page contact</a>.</div>}
+          {!policy.enabled && session && <div className="jamm-chat-notice">L’assistant est momentanément fermé. Notre équipe reste joignable sur <a href={whatsappHref} target="_blank" rel="noopener noreferrer">WhatsApp</a> ou via <a href={contactHref} onClick={close}>la page contact</a>.</div>}
           {session && !messages.length && policy.enabled && !handoffOpen && <div className="jamm-chat-prompts" aria-label="Quelques pistes pour commencer">
             {['Trouver un bien', 'Comprendre un outil', 'Acheter, louer ou confier un bien'].map(label => <button key={label} onClick={() => { setText(label === 'Trouver un bien' ? 'Comment trouver un bien selon mon budget ?' : label === 'Comprendre un outil' ? 'Quels outils puis-je utiliser sur le site ?' : 'Comment Jamm Immo peut m’accompagner pour acheter, louer ou confier mon bien ?'); composer.current?.focus(); }}>{label}<ArrowUp size={15} aria-hidden="true" /></button>)}
           </div>}
           {attachments.length > 0 && <ul className="jamm-chat-attachments" aria-label="Pièces jointes">{attachments.map(file => <li key={file.id}><FileText size={19} aria-hidden="true" /><div><strong>{file.name}</strong><small>{formatFileSize(file.size)} · {attachmentLabel(file.state)}</small></div></li>)}</ul>}
           <div ref={messageNodes} className="jamm-chat-messages">{messages.map((message, index) => <Message key={message.id} message={message} origin={origin} exchangeStart={index === exchangeStart} />)}</div>
-          {conversation?.receipt && <div ref={receiptNode} className="jamm-chat-receipt"><Check size={17} aria-hidden="true" /><div><p>{receiptText(conversation.receipt)}</p><small>Reçu {conversation.receipt.id.slice(0, 8).toUpperCase()}</small>{conversation.receipt.state === 'recorded' && <p>Vous pouvez aussi joindre l’agence sur <a href={SITE.whatsappUrl} target="_blank" rel="noopener noreferrer">WhatsApp</a>.</p>}</div></div>}
+          {conversation?.receipt && <div ref={receiptNode} className="jamm-chat-receipt"><Check size={17} aria-hidden="true" /><div><p>{receiptText(conversation.receipt)}</p><small>Reçu {conversation.receipt.id.slice(0, 8).toUpperCase()}</small>{conversation.receipt.state === 'recorded' && <p>Vous pouvez aussi joindre l’agence sur <a href={whatsappHref} target="_blank" rel="noopener noreferrer">WhatsApp</a>.</p>}</div></div>}
           {handoffSuggested && !human && !handoffOpen && <button className="jamm-chat-secondary jamm-chat-wide" onClick={openHandoff}>Transmettre ma question à un conseiller</button>}
           {handoffOpen && !human && <form className="jamm-chat-handoff" onSubmit={event => {
             event.preventDefault(); if (busy || pending || !handoffDraft.consent) return;
@@ -326,7 +349,7 @@ export default function ChatWidget({ reserveBottom = false, client: suppliedClie
           <button className="jamm-chat-send" type="submit" aria-label="Envoyer le message" disabled={busy || !!pending || !session || !text.trim() || closed || !policy.enabled}>{busy ? <LoaderCircle className="jamm-chat-spin" size={19} aria-hidden="true" /> : <ArrowUp size={21} aria-hidden="true" />}</button>
         </form>}
         <footer className="jamm-chat-footer"><ShieldCheck size={13} aria-hidden="true" /><a href={SITE.legal.privacy} target="_blank" rel="noopener noreferrer">Confidentialité</a></footer>
-      </section>
+      </section>}
     </dialog>
   </div>;
 }
