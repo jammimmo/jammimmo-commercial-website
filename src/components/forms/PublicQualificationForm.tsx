@@ -101,7 +101,7 @@ export default function PublicQualificationForm({ lang, prefill = {}, propertyRe
     </select><ChevronDown aria-hidden="true" className="pointer-events-none absolute end-3 top-3.5 h-4 w-4" /></div>);
   const number = (value: string) => value === '' ? null : Number(value);
 
-  return <section dir={getDir(lang)} className="space-y-5 rounded-2xl border border-input bg-background p-4 text-foreground sm:p-6" data-qualification-open={active ? 'true' : undefined} data-chat-private data-rrweb-mask data-clarity-mask="true">
+  return <section dir={getDir(lang)} className="rr-block space-y-5 rounded-2xl border border-input bg-background p-4 text-foreground sm:p-6" data-qualification-open={active ? 'true' : undefined} data-chat-private data-rrweb-mask data-clarity-mask="true">
     <header className="space-y-2"><h2 ref={heading} tabIndex={-1} className="font-serif text-2xl leading-tight outline-none">{q('title')}</h2><p className="text-sm text-muted-foreground">{q('intro')}</p></header>
     <ol className="grid grid-cols-3 gap-2 text-sm" aria-label={q('title')}>{[0, 1, 2].map(index => <li key={index} aria-current={step === index ? 'step' : undefined} className={`min-w-0 break-words border-b-2 pb-2 ${step === index ? 'border-primary font-semibold' : 'border-input text-muted-foreground'}`}>{index + 1}. {q(`step${index}`)}</li>)}</ol>
     {state === 'accepted' ? <div className="space-y-3">
