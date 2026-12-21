@@ -7,12 +7,11 @@
  *
  * STATIC marketing content only — no DB read, no Supabase, no new endpoint.
  * The primary CTA reuses the SAME convention as OwnerContent's "Gestion" link:
- * localizedPath('/contact?subject=partenariat', lang). It is a plain internal
+ * localizedPath('/contact/?subject=partenariat#ecrire-agence', lang). It is a plain internal
  * link with NO data-track event (mirrors the Header's /contact CTA) — the
  * page-view is auto-tracked by BaseLayout, and conversion is captured by
  * `lead.form.submitted` on the /contact form itself. The `?subject=` param is
- * the established slug convention (cf. ?subject=gestion); it is inert today but
- * carries the partner intent if the form ever consumes it.
+ * the established slug convention (cf. ?subject=gestion); it preselects the editable partner subject.
  *
  * Secondary phone / WhatsApp CTAs reuse the EXISTING allowlisted events
  * `phone.tapped` / `whatsapp.tapped` (see the AnalyticsEvent union in
@@ -34,7 +33,7 @@ const { lang } = Astro.props;
 const p = (path: string) => localizedPath(path, lang);
 
 // Established slug convention (cf. OwnerContent's ?subject=gestion).
-const partnerCtaHref = p('/contact?subject=partenariat');
+const partnerCtaHref = p('/contact/?subject=partenariat#ecrire-agence');
 
 // Six partner value props — Services-card archetype, alternating icon tones.
 const benefits = [
@@ -166,7 +165,7 @@ const benefits = [
 
 {/* ─── Final CTA ─── ContactSection's dark indigo + sun radial gradient,
      used here as a focused conversion closer (no embedded form — we point at
-     the existing /contact?subject=partenariat page). */}
+     the existing /contact/?subject=partenariat#ecrire-agence page). */}
 <section class="py-20 lg:py-[130px] text-white relative overflow-hidden" style="background: radial-gradient(circle at 90% 10%, rgba(240,136,38,.2), transparent 40%), linear-gradient(180deg, hsl(var(--primary)) 0%, hsl(var(--primary) / 0.85) 100%);">
   <div class="absolute left-[-10%] bottom-[-30%] w-[500px] h-[500px] rounded-full pointer-events-none" style="background:radial-gradient(circle, rgba(240,136,38,.35), transparent 70%);filter:blur(40px);" aria-hidden="true"></div>
   <div class="container relative z-[2] max-w-[760px] text-center">

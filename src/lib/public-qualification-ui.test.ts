@@ -283,3 +283,32 @@ describe('optional public qualification', () => {
     }
   });
 });
+
+describe('editable contact intents', () => {
+  afterEach(() => { window.history.replaceState({}, '', '/'); });
+
+  it.each([
+    ['/fr/contact/?subject=gestion', ''],
+    ['/contact/?subject=gestion', 'Mettre en gestion'],
+    ['/contact?subject=confier#ecrire-agence', 'Confier mon bien'],
+    ['/contact/?subject=estimation', 'Demander une estimation'],
+    ['/contact/?subject=partenariat', 'Partenariat'],
+    ['/contact/?subject=confier&subject=gestion', ''],
+    ['/contact/?subject=unknown', ''],
+    ['/?subject=estimation', ''],
+  ])('prefills only an unambiguous, known subject on %s', (path, expected) => {
+    window.history.replaceState({}, '', path);
+    act(() => root.render(createElement(ContactForm, { lang: 'fr' })));
+    expect(host.querySelector<HTMLSelectElement>('#subject')?.value).toBe(expected);
+  });
+
+  it('keeps the visible selection localized and editable after a rerender', () => {
+    window.history.replaceState({}, '', '/en/contact/?subject=confier#ecrire-agence');
+    act(() => root.render(createElement(ContactForm, { lang: 'en' })));
+    const select = host.querySelector<HTMLSelectElement>('#subject')!;
+    expect(select.options[select.selectedIndex].textContent).toBe(t('owner.cta.entrust', 'en'));
+    act(() => { select.value = 'Louer un bien'; Simulate.change(select); });
+    act(() => root.render(createElement(ContactForm, { lang: 'en' })));
+    expect(select.value).toBe('Louer un bien');
+  });
+});

@@ -1,10 +1,10 @@
 import { withPublication } from '@/lib/pilot-attribution';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Loader2, ArrowRight, Check } from 'lucide-react';
-import { t, type Lang } from '@/lib/i18n';
+import { localizedPath, t, type Lang } from '@/lib/i18n';
 import { isValidLeadPhone } from '@/lib/lead-validation';
 import { track } from '@/lib/analytics';
 import { QualificationEntry } from './PublicQualificationForm';
@@ -39,9 +39,27 @@ function LegacyContactForm({ lang, propertyReference, compact = false, inactive 
   const [submitState, setSubmitState] = useState<'idle' | 'sending' | 'ok' | 'error'>('idle');
   const {
     register,
+    getValues,
+    setValue,
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({ resolver: zodResolver(makeSchema(lang)) });
+
+  // This island is prerendered. Apply a known CTA once the controls mount.
+  // Never copy arbitrary query text, or overwrite a choice made before hydration.
+  useEffect(() => {
+    if (propertyReference || getValues('subject')) return;
+    const contactPath = localizedPath('/contact', lang);
+    if (window.location.pathname.replace(/\/$/, '') !== contactPath) return;
+    const values = new URLSearchParams(window.location.search).getAll('subject');
+    if (values.length !== 1) return;
+    switch (values[0]) {
+      case 'gestion': setValue('subject', 'Mettre en gestion'); break;
+      case 'confier': setValue('subject', 'Confier mon bien'); break;
+      case 'estimation': setValue('subject', 'Demander une estimation'); break;
+      case 'partenariat': setValue('subject', 'Partenariat'); break;
+    }
+  }, [lang, propertyReference, getValues, setValue]);
 
   async function onSubmit(values: FormValues) {
     if (inactive) return;
@@ -197,6 +215,9 @@ function LegacyContactForm({ lang, propertyReference, compact = false, inactive 
               <option value="Acheter un bien">{t('contact.subject.buy', lang)}</option>
               <option value="Vendre un bien">{t('contact.subject.sell', lang)}</option>
               <option value="Louer un bien">{t('contact.subject.rent', lang)}</option>
+              <option value="Confier mon bien">{t('owner.cta.entrust', lang)}</option>
+              <option value="Demander une estimation">{t('owner.cta.primary', lang)}</option>
+              <option value="Partenariat">{t('partner.cta.primary', lang)}</option>
               <option value="Mettre en gestion">{t('contact.subject.manage', lang)}</option>
               <option value="Conseil / accompagnement">{t('contact.subject.advice', lang)}</option>
             </select>
