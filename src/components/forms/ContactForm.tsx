@@ -95,7 +95,7 @@ function LegacyContactForm({ lang, propertyReference, compact = false, inactive 
       data-clarity-mask="true"
       noValidate
       className={
-        'bg-background text-foreground rounded-3xl shadow-xl ' +
+        'rr-block bg-background text-foreground rounded-3xl shadow-xl ' +
         (compact ? 'p-6' : 'p-7 sm:p-9')
       }
     >

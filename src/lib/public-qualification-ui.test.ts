@@ -266,7 +266,8 @@ describe('optional public qualification', () => {
       act(() => root.render(createElement(Fragment, null, createElement(QualificationEntry, { lang: 'ar' }), createElement(ChatWidget, { client }))));
       expect(sessionReads).not.toHaveBeenCalled();
       await click(t('qualification.entry', 'ar'));
-      expect(host.querySelector('section')?.dir).toBe('rtl'); expect(host.querySelector('[data-chat-private][data-clarity-mask]')).not.toBeNull();
+      expect(host.querySelector('section')?.dir).toBe('rtl'); expect(host.querySelector('section[data-chat-private][data-clarity-mask]')?.classList.contains('rr-block')).toBe(true);
+      expect(host.querySelector('.jamm-chat-root')?.classList.contains('rr-block')).toBe(true);
       expect(host.textContent).toContain('بحثك'); expect(host.querySelector('[data-qualification-open="true"]')).not.toBeNull();
       const help = button(t('qualification.help', 'ar')); await click(t('qualification.help', 'ar'));
       expect(sessionReads).toHaveBeenCalledTimes(1); expect(calls).toHaveLength(0);
