@@ -158,6 +158,7 @@ export default function BudgetTool({ lang }: Props) {
     if (!canAdvance()) return;
     if (isLastStep) {
       setPhase('result');
+      window.dispatchEvent(new Event('jamm:ga4:tool-completed'));
       return;
     }
     setStepIndex((i) => Math.min(i + 1, TOTAL_STEPS - 1));
@@ -254,6 +255,7 @@ export default function BudgetTool({ lang }: Props) {
         throw new Error(err.error || `HTTP ${res.status}`);
       }
       setPhase('done');
+      window.dispatchEvent(new Event('jamm:ga4:lead-confirmed'));
       // Reuse the EXISTING allowlisted conversion event. `subject` carries the
       // transaction (acheter/louer) — a short non-PII tag accepted by the union.
       // No new event name introduced.
@@ -546,7 +548,7 @@ export default function BudgetTool({ lang }: Props) {
 
       {/* ─────────────────────────── Capture (single field) ─────────────────────────── */}
       {phase === 'capture' && (
-        <form onSubmit={submitLead} noValidate>
+        <form data-jamm-ga4-form onSubmit={submitLead} noValidate>
           <div className="rounded-2xl border border-clay bg-card p-5 mb-5">
             <p className="text-sm font-semibold mb-1">{t('budget.capture.title', lang)}</p>
             <p className="text-muted-foreground text-sm">{t('budget.capture.body', lang)}</p>

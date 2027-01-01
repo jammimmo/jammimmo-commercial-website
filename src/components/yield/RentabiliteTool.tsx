@@ -14,7 +14,7 @@
  * déjà accepté par l'union) + le deeplink WhatsApp. Aucun nouvel endpoint.
  */
 import { withPublication } from '@/lib/pilot-attribution';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Loader2, ArrowRight, ArrowLeft, Check, TrendingUp, Sparkles } from 'lucide-react';
 import { t, type Lang } from '@/lib/i18n';
 import { track } from '@/lib/analytics';
@@ -66,6 +66,9 @@ export default function RentabiliteTool({ lang }: Props) {
     [priceN, rentN, charges, tax, vacancy],
   );
   const hasResult = priceN > 0 && rentN > 0;
+  useEffect(() => {
+    if (hasResult) window.dispatchEvent(new Event('jamm:ga4:tool-completed'));
+  }, [hasResult]);
 
   /** Recap reused as the lead `message` + WhatsApp text. */
   const recap = useMemo(() => {
@@ -113,6 +116,7 @@ export default function RentabiliteTool({ lang }: Props) {
         throw new Error(err.error || `HTTP ${res.status}`);
       }
       setPhase('done');
+      window.dispatchEvent(new Event('jamm:ga4:lead-confirmed'));
       track({ name: 'lead.form.submitted', props: { subject: 'rentabilite', hasMessage: true, fromProperty: false } });
       void import('@/lib/replay-recorder').then((m) => m.forceReplay()).catch(() => {});
     } catch (err: any) {
@@ -236,7 +240,7 @@ export default function RentabiliteTool({ lang }: Props) {
       )}
 
       {phase === 'capture' && (
-        <form onSubmit={submitLead} noValidate>
+        <form data-jamm-ga4-form onSubmit={submitLead} noValidate>
           <div className="rounded-2xl border border-clay bg-card p-5 mb-5">
             <p className="text-sm font-semibold mb-1">{t('rentabilite.capture.title', lang)}</p>
             <p className="text-muted-foreground text-sm">{t('rentabilite.capture.body', lang)}</p>

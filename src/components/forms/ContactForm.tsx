@@ -79,6 +79,7 @@ function LegacyContactForm({ lang, propertyReference, compact = false, inactive 
       });
       if (res.status !== 201 || (await res.json()).ok !== true) throw new Error('Lead not acknowledged');
       setSubmitState('ok');
+      window.dispatchEvent(new Event('jamm:ga4:lead-confirmed'));
       track({
         name: 'lead.form.submitted',
         props: {
@@ -108,7 +109,7 @@ function LegacyContactForm({ lang, propertyReference, compact = false, inactive 
   }
 
   return (
-    <form
+    <form data-jamm-ga4-form
       onSubmit={handleSubmit(onSubmit)}
       data-clarity-mask="true"
       noValidate

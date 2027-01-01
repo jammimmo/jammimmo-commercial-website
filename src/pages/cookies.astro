@@ -76,6 +76,19 @@ const clarityEnabled = !!import.meta.env.PUBLIC_CLARITY_PROJECT_ID;
           </p>
         </section>
 
+        <section>
+          <h2 class="font-serif text-2xl mb-3">Mesure facultative Google Analytics</h2>
+          <p class="text-muted-foreground leading-relaxed">
+            Si Google Analytics 4 est configuré, le tag ne se charge qu'après votre accord
+            explicite. Les boutons Statistiques / Analytics en bas des pages permettent
+            d'accepter, de refuser ou de retirer cet accord. Nous mesurons les pages,
+            consultations de biens, recherches déclenchées, résultats d’outils, clics de contact, débuts de formulaire et envois confirmés,
+            sans transmettre les champs du formulaire, coordonnées, messages ni identifiants de demande.
+            Google traite des données techniques et des cookies de mesure, sans utilisation
+            publicitaire prévue. Le refus ne limite pas les fonctionnalités du site.
+          </p>
+        </section>
+
         {clarityEnabled && (
           <section>
             <h2 class="font-serif text-2xl mb-3">2 bis. Cartes de chaleur (Microsoft Clarity)</h2>

@@ -77,6 +77,7 @@ export default function HeroSearch({ lang }: Props) {
     const beds = parseInt(rooms.replace(/\D/g, ''), 10);
     if (Number.isFinite(beds) && beds > 0) params.set('bedsMin', String(beds));
     if (budget !== '0') params.set('priceMax', budget);
+    window.dispatchEvent(new Event('jamm:ga4:search-performed'));
     window.location.assign(`${localizedPath('/biens', lang)}?${params.toString()}`);
   }
 
