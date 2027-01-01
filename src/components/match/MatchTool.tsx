@@ -123,6 +123,7 @@ export default function MatchTool({ lang, properties, hrefByRef }: Props) {
     if (!canAdvance) return;
     if (isLastStep) {
       setPhase('result');
+      window.dispatchEvent(new Event('jamm:ga4:tool-completed'));
       return;
     }
     setStepIndex((i) => Math.min(i + 1, TOTAL_STEPS - 1));
@@ -228,6 +229,7 @@ export default function MatchTool({ lang, properties, hrefByRef }: Props) {
         throw new Error(err.error || `HTTP ${res.status}`);
       }
       setPhase('done');
+      window.dispatchEvent(new Event('jamm:ga4:lead-confirmed'));
       track({
         name: 'lead.form.submitted',
         props: { subject: form.transaction || 'match', hasMessage: true, fromProperty: false },
@@ -504,7 +506,7 @@ export default function MatchTool({ lang, properties, hrefByRef }: Props) {
 
       {/* ─────────────────────────── Capture (single field) ─────────────────────────── */}
       {phase === 'capture' && (
-        <form hidden={qualificationPending} onSubmit={submitLead} noValidate>
+        <form hidden={qualificationPending} data-jamm-ga4-form onSubmit={submitLead} noValidate>
           <div className="rounded-2xl border border-clay bg-card p-5 mb-5">
             <p className="text-sm font-semibold mb-1">{t('match.capture.title', lang)}</p>
             <p className="text-muted-foreground text-sm">{t('match.capture.body', lang)}</p>
