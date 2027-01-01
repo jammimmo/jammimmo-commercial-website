@@ -193,6 +193,7 @@ export default function EstimateTool({ lang, properties = [], hrefByRef = {} }: 
     if (!canAdvance()) return;
     if (isLastStep) {
       setPhase('result');
+      window.dispatchEvent(new Event('jamm:ga4:tool-completed'));
       return;
     }
     setStepIndex((i) => Math.min(i + 1, steps.length - 1));
@@ -321,6 +322,7 @@ export default function EstimateTool({ lang, properties = [], hrefByRef = {} }: 
         throw new Error(err.error || `HTTP ${res.status}`);
       }
       setPhase('done');
+      window.dispatchEvent(new Event('jamm:ga4:lead-confirmed'));
       // Reuse the EXISTING allowlisted conversion event. `subject` carries the
       // transaction (vente/location) — a short non-PII tag already accepted by
       // the union. No new event name introduced.
@@ -713,7 +715,7 @@ export default function EstimateTool({ lang, properties = [], hrefByRef = {} }: 
 
       {/* ─────────────────────────── Capture (single field) ─────────────────────────── */}
       {phase === 'capture' && (
-        <form onSubmit={submitLead} noValidate>
+        <form data-jamm-ga4-form onSubmit={submitLead} noValidate>
           <div className="rounded-2xl border border-clay bg-card p-5 mb-5">
             <p className="text-sm font-semibold mb-1">{t('estimate.capture.title', lang)}</p>
             <p className="text-muted-foreground text-sm">{t('estimate.capture.body', lang)}</p>
