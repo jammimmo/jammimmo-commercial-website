@@ -48,6 +48,8 @@ const cfAnalyticsToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN ?? '';
 const analyticsEndpoint = (import.meta.env.PUBLIC_ANALYTICS_ENDPOINT ?? '').replace(/\/$/, '');
 const clarityProjectId = import.meta.env.PUBLIC_CLARITY_PROJECT_ID ?? '';
 const clarityEnabled = !!clarityProjectId;
+const ga4Id = (import.meta.env.PUBLIC_GA4_MEASUREMENT_ID ?? '').trim();
+const ga4Enabled = /^G-[A-Z0-9]{6,20}$/.test(ga4Id);
 
 // Only emit the WebSite+SearchAction JSON-LD on root-shaped pages — derived
 // from PREFIXED_LANGS so every locale homepage (incl. es/it/ar) qualifies and
@@ -115,6 +117,21 @@ const mobileShortcuts = route === '/biens' ? 'listings'
     <ChatWidget client:idle lang={lang} reserveBottom={Boolean(hideWhatsappFab)} />
     <Footer lang={lang} />
     {mobileShortcuts && <MobileShortcuts lang={lang} active={mobileShortcuts} />}
+
+    {ga4Enabled && (
+      <section id="jamm-ga4-prefs" data-measurement-id={ga4Id} class="mx-auto max-w-5xl px-4 py-3 text-sm" aria-label="Google Analytics">
+        <button id="jamm-ga4-open" type="button" class="underline">Statistiques / Analytics</button>
+        <div id="jamm-ga4-panel" hidden class="mt-2 rounded-xl border border-clay bg-card p-4">
+          <p id="jamm-ga4-description" class="mb-3"></p>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="jamm-ga4-deny" class="px-4 py-2 rounded-lg border border-input"></button>
+            <button type="button" id="jamm-ga4-allow" class="px-4 py-2 rounded-lg border border-input"></button>
+          </div>
+          <p id="jamm-ga4-status" role="status" class="mt-2"></p>
+        </div>
+      </section>
+    )}
+    {ga4Enabled && <script is:inline defer src="/jamm-ga4.js"></script>}
 
     {/* Cloudflare Web Analytics — privacy-friendly, no cookies, no consent
         banner required. Token is created from CF dashboard → Web Analytics. */}
