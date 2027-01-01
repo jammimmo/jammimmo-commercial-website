@@ -32,6 +32,7 @@ export default function PublicQualificationForm({ lang, prefill = {}, propertyRe
   const id = useId();
   const heading = useRef<HTMLHeadingElement>(null);
   const flight = useRef(false);
+  const ga4Accepted = useRef(new WeakSet<QualifiedSubmission>());
   const [draft, setDraft] = useState(() => empty(prefill));
   const [contact, setContact] = useState(() => ({ full_name: prefill.fullName ?? '', phone: prefill.phone ?? '', email: '' }));
   const [step, setStep] = useState(0);
@@ -70,7 +71,15 @@ export default function PublicQualificationForm({ lang, prefill = {}, propertyRe
   const send = async (original: QualifiedSubmission, mode: 'submit' | 'recover') => {
     if (flight.current) return;
     flight.current = true; setState('sending'); onPendingChange?.(true);
-    try { const result = await sendQualifiedSubmission(original, mode); setState(result.status); onPendingChange?.(result.status !== 'accepted'); }
+    try {
+      const result = await sendQualifiedSubmission(original, mode);
+      if (result.status === 'accepted' && !ga4Accepted.current.has(original)) {
+        ga4Accepted.current.add(original);
+        window.dispatchEvent(new Event('jamm:ga4:lead-confirmed'));
+      }
+      setState(result.status);
+      onPendingChange?.(result.status !== 'accepted');
+    }
     finally { flight.current = false; }
   };
   const submit = () => {
@@ -110,7 +119,7 @@ export default function PublicQualificationForm({ lang, prefill = {}, propertyRe
         className={`${button} inline-flex max-w-full items-center bg-primary text-primary-foreground`}>
         {t('error.browseListings', lang)}
       </a>}
-    </div> : <form noValidate onSubmit={e => { e.preventDefault(); if (!locked) { if (step < 2) { if (validate(step === 0 ? 0 : 1).valid) move(step + 1); } else submit(); } }}>
+    </div> : <form data-jamm-ga4-form noValidate onSubmit={e => { e.preventDefault(); if (!locked) { if (step < 2) { if (validate(step === 0 ? 0 : 1).valid) move(step + 1); } else submit(); } }}>
       {locked && <p role="status" className="mb-4 rounded-xl border border-input p-4 text-sm">{q(state === 'sending' ? 'sending' : state === 'rate_limited' ? 'rateLimited' : 'unknown')}</p>}
       <fieldset disabled={locked} className="min-w-0 space-y-4">
         {step === 0 && <>
